@@ -153,7 +153,7 @@ class Campaign(Base):
     employee_id: Mapped[str] = mapped_column(String(32), ForeignKey("employees.id"), index=True)
     name: Mapped[str] = mapped_column(String(200))
     status: Mapped[str] = mapped_column(String(16), default="draft")  # draft|scheduled|running|paused|completed|cancelled
-    calling_window: Mapped[str | None] = mapped_column(String(16), nullable=True, default="09:00-21:00")
+    calling_window: Mapped[str | None] = mapped_column(String(16), nullable=True)  # null = any time
     timezone: Mapped[str] = mapped_column(String(64), default="Asia/Kolkata")
     calling_days: Mapped[list | None] = mapped_column(JSON, nullable=True)  # ["mon",..] or null = every day
     concurrency: Mapped[int] = mapped_column(Integer, default=2)
