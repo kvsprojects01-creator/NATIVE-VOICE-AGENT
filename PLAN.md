@@ -53,3 +53,14 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
 ### T5 (devops) — CI workflow — 2026-12-02 23:55 IST
 - `.github/workflows/ci.yml`: on `pull_request`, push to `main`, manual dispatch. Jobs: **backend** (Python 3.12, `pip install -r requirements.txt`, `python -m pytest -q`) and **frontend** (Node 22, `npm ci && npx tsc -b && npm run build && npm test`). Read-only token, 15-min timeouts, superseded runs cancelled.
 - CI result: _pending first run_
+
+### T6 (qa) — acceptance smoke — 2026-12-03 00:15 IST
+- Setup: fresh DB `DATABASE_URL=sqlite:////tmp/vd_t6.db` + `seed.py`; `uvicorn app.main:app --port 8000` and `npx vite --port 5173` in the background (simulator providers, no keys); Playwright Chromium headless shell (needed `apt-get install libatk1.0-0 libxcomposite1 libxdamage1 libatspi2.0-0` in this sandbox).
+- `scripts_smoke.py http://127.0.0.1:5173 ../screenshots` → 19 screenshots (desktop ×16, mobile ×3), **0 console errors, 0 API ≥400**.
+- New `clone/frontend/scripts_acceptance.py` drives the real UI and exits non-zero on any failed step, console error or API ≥400. Result **8/8 steps pass**:
+  1. sign up via UI (₹50 welcome credits) 2. log out + log in via UI 3. hire an employee through the 3-step wizard
+  4. web test call → simulated call completes (≈72 s simulated, outcome recorded) 5. campaign from a CSV upload (5 valid rows + 1 invalid dropped), all days 00:00–23:59, launch → completed, 5/5 called, 100% progress, ₹≈30 spent
+  6. Export CSV downloads header + 5 contacts 7. 5 leads from the campaign show up (contacted/qualified) 8. add ₹500 credits via simulated checkout → balance +500, `/billing/reconciliation` ok.
+- **Bug found and fixed (TDD)**: the employee **Test** tab crashed to a blank page in current Chrome — `useEffect(() => el.scrollIntoView(...))` returned the Promise that Chrome's `scrollIntoView` now returns, and React called it as the cleanup. New `src/lib/effects.test.ts` (failed first) bans expression-bodied effects; fixed `EmployeeDetail.tsx` and `Shell.tsx`. `npm test` 7/7, `tsc -b` ok.
+- Screenshots: `clone/screenshots/accept-01…08-*.png` (new) + refreshed `desktop-*.png`, `mobile-*.png`.
+- UX issues seen (not fixed here, see REVIEW.md): the Test-call result card shows "Queued" with a "Test call finished" toast and never updates; the chat preview shows a raw `{{name}}` placeholder in the welcome line; the employee header shows the "Draft" badge twice.

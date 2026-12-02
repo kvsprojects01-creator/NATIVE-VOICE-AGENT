@@ -66,7 +66,7 @@ export default function Shell() {
   const nextTheme: Theme = theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light'
   const [open, setOpen] = useState(false)
   const loc = useLocation()
-  useEffect(() => setOpen(false), [loc.pathname])
+  useEffect(() => { setOpen(false) }, [loc.pathname])
 
   if (me.isLoading) return <BootLoader />
   const ws = me.data?.workspace

@@ -235,7 +235,7 @@ function TestTab({ e }: { e: Employee }) {
   const [phone, setPhone] = useState('')
   const [result, setResult] = useState<TestCallResult | null>(null)
   const endRef = useRef<HTMLDivElement>(null)
-  useEffect(() => endRef.current?.scrollIntoView({ block: 'nearest' }), [history])
+  useEffect(() => { endRef.current?.scrollIntoView({ block: 'nearest' }) }, [history])
 
   const send = async (ev: FormEvent) => {
     ev.preventDefault()
