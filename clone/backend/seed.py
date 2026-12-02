@@ -87,7 +87,7 @@ def seed() -> bool:
         reception.number_id = num.id
         db.commit()
 
-        camp = Campaign(workspace_id=ws.id, employee_id=sales.id, name="Diwali 2BHK enquiries", status="paused",
+        camp = Campaign(workspace_id=ws.id, employee_id=sales.id, name="Diwali 2BHK enquiries", status="paused", calling_window="09:00-21:00",
                         paused_reason="user", concurrency=2, launched_at=now - timedelta(days=6),
                         created_at=now - timedelta(days=7))
         db.add(camp)
