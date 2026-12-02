@@ -42,3 +42,10 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
 - Result: **185 HTTP operations + 1 WebSocket (`/v1/ws`)**, matches `scripts/count_routes.py` (190 route objects incl. docs).
 - `pytest -q` → **39 passed**.
 - Notes for T4: current user is `/v1/me` (alias `/v1/accounts/me`; there is no `/v1/auth/me`); top-up is `/v1/billing/orders` + `/v1/billing/orders/{id}/confirm` (aliases `/v1/wallet/topup/order|verify`); API keys `/v1/api-keys` (alias `/v1/developer/keys`).
+
+### T4 (frontend) — reconcile api.ts with real routes — 2026-12-02 23:45 IST
+- Audit (against T3's ROUTES.md + live responses from the seeded backend): every path in `src/lib/api.ts` already matched a real route — top-up is `POST /v1/billing/orders` (+ `Idempotency-Key`) → `POST /v1/billing/orders/{id}/confirm`; numbers/KYC/channels, inbound messages/done/missed and `/v1/api-keys` (create returns `key` once, revoke `DELETE` → 204) match in method, path, body and response shape. No path edits were needed.
+- TDD: new `src/lib/api.contract.test.ts` (failed first: `./ws.ts` missing) parses every RTK Query endpoint (expanding `${action}`/`${step}` unions — 100+ method+path pairs) plus literal `/v1/...` download/refresh URLs and asserts each exists in `clone/backend/ROUTES.md`; also asserts the backend's only WebSocket close code is 4401 and the UI treats it as auth failure. Mutation check: renaming the order route to `/billing/topup` or the key revoke to PATCH makes it fail.
+- WS close-code fix: new `src/lib/ws.ts` (`WS_CLOSE`, `isAuthClose`, `backoffMs`); `realtime.ts` now signs out (`tokens.clear()`) when the server closes with 4401/1008 and the token refresh fails, instead of reconnecting forever with a dead token.
+- `npm test` now runs all `src/**/*.test.ts` via `node --test` (csv + contract: 6 pass).
+- `npx tsc -b` ✅ · `npm run build` ✅ (37 s) · `npm test` ✅ 6/6.
