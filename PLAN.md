@@ -49,3 +49,7 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
 - WS close-code fix: new `src/lib/ws.ts` (`WS_CLOSE`, `isAuthClose`, `backoffMs`); `realtime.ts` now signs out (`tokens.clear()`) when the server closes with 4401/1008 and the token refresh fails, instead of reconnecting forever with a dead token.
 - `npm test` now runs all `src/**/*.test.ts` via `node --test` (csv + contract: 6 pass).
 - `npx tsc -b` ✅ · `npm run build` ✅ (37 s) · `npm test` ✅ 6/6.
+
+### T5 (devops) — CI workflow — 2026-12-02 23:55 IST
+- `.github/workflows/ci.yml`: on `pull_request`, push to `main`, manual dispatch. Jobs: **backend** (Python 3.12, `pip install -r requirements.txt`, `python -m pytest -q`) and **frontend** (Node 22, `npm ci && npx tsc -b && npm run build && npm test`). Read-only token, 15-min timeouts, superseded runs cancelled.
+- CI result: _pending first run_
