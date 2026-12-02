@@ -1,0 +1,87 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #fff; --foreground: #0f0f14; --ink-2: #3d3d48; --muted-foreground: #6b6b78; --faint: #a0a0ac;
+  --canvas: #f6f6f8; --card: #fff; --muted: #f6f6f8; --accent: #efeff3; --destructive: #d4493f;
+  --border: #e4e4e9; --line-strong: #d4d4dc; --input: #e4e4e9; --ring: #a483ec;
+  --brand: #7a50dc; --brand-strong: #673fc4; --brand-soft: #f2ecfd; --brand-line: #e6dbfb;
+  --ok: #149e6a; --ok-soft: #e1f6ec; --warn: #c2741a; --warn-soft: #fbf0e2; --coral: #d4493f; --coral-soft: #fcebe9;
+  --info: #3a78c9; --info-soft: #e5eefa; --gold: #c99b3c;
+  --chart-1: #7a50dc; --chart-2: #dccdf9; --chart-3: #149e6a; --chart-4: #c99b3c; --chart-5: #3a78c9;
+  --sidebar: #f6f6f8; --sidebar-accent: #ebebf0;
+  color-scheme: light;
+}
+.dark {
+  --background: #121019; --foreground: #f2f1f7; --ink-2: #c9c7d4; --muted-foreground: #8f8c9e; --faint: #625f72;
+  --canvas: #0c0a12; --card: #121019; --muted: #1b1824; --accent: #221e2d; --destructive: #e9675d;
+  --border: #ffffff13; --line-strong: #ffffff21; --input: #ffffff1a; --ring: #8c66e4;
+  --brand: #a483ec; --brand-strong: #bda2f3; --brand-soft: #8c66e424; --brand-line: #8c66e44d;
+  --ok: #3cc48e; --ok-soft: #3cc48e1f; --warn: #e2a050; --warn-soft: #e2a0501f; --coral: #ee7a70; --coral-soft: #ee7a701f;
+  --info: #6fa3e6; --info-soft: #6fa3e61f; --gold: #e1bb6a;
+  --chart-1: #8c66e4; --chart-2: #3b2c63; --chart-3: #3cc48e; --chart-4: #e1bb6a; --chart-5: #6fa3e6;
+  --sidebar: #0c0a12; --sidebar-accent: #1b1824;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, 'Nirmala UI', 'Noto Sans', sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --radius: 0.625rem;
+  --color-canvas: var(--canvas);
+  --color-card: var(--card);
+  --color-ink: var(--foreground);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-line-strong: var(--line-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-line: var(--brand-line);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-coral: var(--coral);
+  --color-coral-soft: var(--coral-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-gold: var(--gold);
+  --color-destructive: var(--destructive);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  html, body, #root { height: 100%; }
+  body { background: var(--canvas); color: var(--foreground); font-family: var(--font-sans); font-size: 14px; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+}
+
+/* Boot loader: wordmark with a light sweep */
+.wordmark-sweep {
+  background: linear-gradient(100deg, var(--brand) 0%, var(--brand) 40%, #fff 50%, var(--brand) 60%, var(--brand) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: sweep 1.6s linear infinite;
+}
+@keyframes sweep { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+@keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.pulse-dot { animation: pulse-dot 1.4s ease-in-out infinite; }
+@keyframes bar-wave { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+.bar-wave > span { display: inline-block; width: 3px; border-radius: 2px; background: var(--ok); transform-origin: bottom; animation: bar-wave 1s ease-in-out infinite; }
+.bar-wave > span:nth-child(2) { animation-delay: .15s; } .bar-wave > span:nth-child(3) { animation-delay: .3s; }
+@media (prefers-reduced-motion: reduce) { .wordmark-sweep, .pulse-dot, .bar-wave > span { animation: none; } }

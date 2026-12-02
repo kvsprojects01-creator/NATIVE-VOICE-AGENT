@@ -1,0 +1,633 @@
+{"rea_progress":{"phase":"analyze_javascript_application","completed":0,"total":1,"message":"Inventorying and parsing application artifacts","sequence":1}}
+{"rea_progress":{"phase":"read_javascript_artifacts","completed":0,"total":1,"message":"Reading inventoried JavaScript application sources","sequence":2}}
+{"rea_progress":{"phase":"parse_javascript_sources","completed":0,"total":1,"message":"Processing 158 selected application files","sequence":3}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/AcceptableUse-e1srH9zY.js (1/158)","sequence":4}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/AcceptableUse-e1srH9zY.js","sequence":5}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/AcceptableUse-e1srH9zY.js","sequence":6}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/AcceptableUse-e1srH9zY.js","sequence":7}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/AcceptableUse-e1srH9zY.js","sequence":8}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/AcceptableUse-e1srH9zY.js","sequence":9}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/Contact-CQ9QM0wg.js (2/158)","sequence":10}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/Contact-CQ9QM0wg.js","sequence":11}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/Contact-CQ9QM0wg.js","sequence":12}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/Contact-CQ9QM0wg.js","sequence":13}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/Contact-CQ9QM0wg.js","sequence":14}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/Contact-CQ9QM0wg.js","sequence":15}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/Cookies-CQ6muvHq.js (3/158)","sequence":16}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/Cookies-CQ6muvHq.js","sequence":17}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/Cookies-CQ6muvHq.js","sequence":18}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/Cookies-CQ6muvHq.js","sequence":19}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/Cookies-CQ6muvHq.js","sequence":20}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/Cookies-CQ6muvHq.js","sequence":21}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/DevDocs-VdrQKCOh.js (4/158)","sequence":22}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/DevDocs-VdrQKCOh.js","sequence":23}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/DevDocs-VdrQKCOh.js","sequence":24}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/DevDocs-VdrQKCOh.js","sequence":25}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/DevDocs-VdrQKCOh.js","sequence":26}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/DevDocs-VdrQKCOh.js","sequence":27}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/Docs-BwnJEK_s.js (5/158)","sequence":28}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/Docs-BwnJEK_s.js","sequence":29}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/Docs-BwnJEK_s.js","sequence":30}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/Docs-BwnJEK_s.js","sequence":31}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/Docs-BwnJEK_s.js","sequence":32}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/Docs-BwnJEK_s.js","sequence":33}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/Legal-D2hTwQWj.js (6/158)","sequence":34}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/Legal-D2hTwQWj.js","sequence":35}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/Legal-D2hTwQWj.js","sequence":36}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/Legal-D2hTwQWj.js","sequence":37}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/Legal-D2hTwQWj.js","sequence":38}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/Legal-D2hTwQWj.js","sequence":39}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/LegalShell-JC3eqCsy.js (7/158)","sequence":40}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/LegalShell-JC3eqCsy.js","sequence":41}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/LegalShell-JC3eqCsy.js","sequence":42}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/LegalShell-JC3eqCsy.js","sequence":43}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/LegalShell-JC3eqCsy.js","sequence":44}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/LegalShell-JC3eqCsy.js","sequence":45}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/Privacy-BuGh4e44.js (8/158)","sequence":46}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/Privacy-BuGh4e44.js","sequence":47}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/Privacy-BuGh4e44.js","sequence":48}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/Privacy-BuGh4e44.js","sequence":49}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/Privacy-BuGh4e44.js","sequence":50}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/Privacy-BuGh4e44.js","sequence":51}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/Refund-By0hPJyR.js (9/158)","sequence":52}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/Refund-By0hPJyR.js","sequence":53}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/Refund-By0hPJyR.js","sequence":54}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/Refund-By0hPJyR.js","sequence":55}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/Refund-By0hPJyR.js","sequence":56}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/Refund-By0hPJyR.js","sequence":57}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/Security-C4QWN8Es.js (10/158)","sequence":58}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/Security-C4QWN8Es.js","sequence":59}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/Security-C4QWN8Es.js","sequence":60}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/Security-C4QWN8Es.js","sequence":61}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/Security-C4QWN8Es.js","sequence":62}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/Security-C4QWN8Es.js","sequence":63}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/Terms-ChoKnFiL.js (11/158)","sequence":64}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/Terms-ChoKnFiL.js","sequence":65}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/Terms-ChoKnFiL.js","sequence":66}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/Terms-ChoKnFiL.js","sequence":67}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/Terms-ChoKnFiL.js","sequence":68}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/Terms-ChoKnFiL.js","sequence":69}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/agreement-DI9PYZHK.js (12/158)","sequence":70}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/agreement-DI9PYZHK.js","sequence":71}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/agreement-DI9PYZHK.js","sequence":72}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/agreement-DI9PYZHK.js","sequence":73}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/agreement-DI9PYZHK.js","sequence":74}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/agreement-DI9PYZHK.js","sequence":75}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/alert-routing-DMGK7l4U.js (13/158)","sequence":76}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/alert-routing-DMGK7l4U.js","sequence":77}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/alert-routing-DMGK7l4U.js","sequence":78}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/alert-routing-DMGK7l4U.js","sequence":79}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/alert-routing-DMGK7l4U.js","sequence":80}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/alert-routing-DMGK7l4U.js","sequence":81}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/alerts-CcUOs4LA.js (14/158)","sequence":82}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/alerts-CcUOs4LA.js","sequence":83}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/alerts-CcUOs4LA.js","sequence":84}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/alerts-CcUOs4LA.js","sequence":85}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/alerts-CcUOs4LA.js","sequence":86}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/alerts-CcUOs4LA.js","sequence":87}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/api-Zpm9FfJL.js (15/158)","sequence":88}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/api-Zpm9FfJL.js","sequence":89}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/api-Zpm9FfJL.js","sequence":90}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/api-Zpm9FfJL.js","sequence":91}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/api-Zpm9FfJL.js","sequence":92}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/api-Zpm9FfJL.js","sequence":93}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/api-keys-DsCfojE9.js (16/158)","sequence":94}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/api-keys-DsCfojE9.js","sequence":95}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/api-keys-DsCfojE9.js","sequence":96}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/api-keys-DsCfojE9.js","sequence":97}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/api-keys-DsCfojE9.js","sequence":98}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/api-keys-DsCfojE9.js","sequence":99}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/arrow-left-Dpxb2CQm.js (17/158)","sequence":100}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/arrow-left-Dpxb2CQm.js","sequence":101}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/arrow-left-Dpxb2CQm.js","sequence":102}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/arrow-left-Dpxb2CQm.js","sequence":103}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/arrow-left-Dpxb2CQm.js","sequence":104}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/arrow-left-Dpxb2CQm.js","sequence":105}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/arrow-up-DK5QZlSk.js (18/158)","sequence":106}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/arrow-up-DK5QZlSk.js","sequence":107}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/arrow-up-DK5QZlSk.js","sequence":108}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/arrow-up-DK5QZlSk.js","sequence":109}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/arrow-up-DK5QZlSk.js","sequence":110}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/arrow-up-DK5QZlSk.js","sequence":111}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/arrow-up-right-BKIGJdYV.js (19/158)","sequence":112}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/arrow-up-right-BKIGJdYV.js","sequence":113}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/arrow-up-right-BKIGJdYV.js","sequence":114}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/arrow-up-right-BKIGJdYV.js","sequence":115}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/arrow-up-right-BKIGJdYV.js","sequence":116}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/arrow-up-right-BKIGJdYV.js","sequence":117}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/audit-wUwVAWYS.js (20/158)","sequence":118}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/audit-wUwVAWYS.js","sequence":119}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/audit-wUwVAWYS.js","sequence":120}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/audit-wUwVAWYS.js","sequence":121}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/audit-wUwVAWYS.js","sequence":122}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/audit-wUwVAWYS.js","sequence":123}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/auth-change-B7D5G7wP.js (21/158)","sequence":124}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/auth-change-B7D5G7wP.js","sequence":125}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/auth-change-B7D5G7wP.js","sequence":126}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/auth-change-B7D5G7wP.js","sequence":127}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/auth-change-B7D5G7wP.js","sequence":128}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/auth-change-B7D5G7wP.js","sequence":129}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/ban-BIZlzuh4.js (22/158)","sequence":130}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/ban-BIZlzuh4.js","sequence":131}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/ban-BIZlzuh4.js","sequence":132}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/ban-BIZlzuh4.js","sequence":133}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/ban-BIZlzuh4.js","sequence":134}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/ban-BIZlzuh4.js","sequence":135}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/bell-ring-NnSlW5Xq.js (23/158)","sequence":136}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/bell-ring-NnSlW5Xq.js","sequence":137}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/bell-ring-NnSlW5Xq.js","sequence":138}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/bell-ring-NnSlW5Xq.js","sequence":139}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/bell-ring-NnSlW5Xq.js","sequence":140}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/bell-ring-NnSlW5Xq.js","sequence":141}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/bits-BCgq2ZT1.js (24/158)","sequence":142}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/bits-BCgq2ZT1.js","sequence":143}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/bits-BCgq2ZT1.js","sequence":144}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/bits-BCgq2ZT1.js","sequence":145}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/bits-BCgq2ZT1.js","sequence":146}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/bits-BCgq2ZT1.js","sequence":147}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/buy-CVS119l9.js (25/158)","sequence":148}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/buy-CVS119l9.js","sequence":149}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/buy-CVS119l9.js","sequence":150}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/buy-CVS119l9.js","sequence":151}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/buy-CVS119l9.js","sequence":152}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/buy-CVS119l9.js","sequence":153}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/calendar-check-B0zlSi7o.js (26/158)","sequence":154}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/calendar-check-B0zlSi7o.js","sequence":155}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/calendar-check-B0zlSi7o.js","sequence":156}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/calendar-check-B0zlSi7o.js","sequence":157}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/calendar-check-B0zlSi7o.js","sequence":158}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/calendar-check-B0zlSi7o.js","sequence":159}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/calendar-clock-CLsQ60Go.js (27/158)","sequence":160}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/calendar-clock-CLsQ60Go.js","sequence":161}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/calendar-clock-CLsQ60Go.js","sequence":162}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/calendar-clock-CLsQ60Go.js","sequence":163}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/calendar-clock-CLsQ60Go.js","sequence":164}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/calendar-clock-CLsQ60Go.js","sequence":165}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/call-CuS21q46.js (28/158)","sequence":166}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/call-CuS21q46.js","sequence":167}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/call-CuS21q46.js","sequence":168}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/call-CuS21q46.js","sequence":169}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/call-CuS21q46.js","sequence":170}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/call-CuS21q46.js","sequence":171}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/call-list-DUMYXzvG.js (29/158)","sequence":172}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/call-list-DUMYXzvG.js","sequence":173}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/call-list-DUMYXzvG.js","sequence":174}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/call-list-DUMYXzvG.js","sequence":175}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/call-list-DUMYXzvG.js","sequence":176}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/call-list-DUMYXzvG.js","sequence":177}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/call-log-model-CpeZwCfD.js (30/158)","sequence":178}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/call-log-model-CpeZwCfD.js","sequence":179}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/call-log-model-CpeZwCfD.js","sequence":180}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/call-log-model-CpeZwCfD.js","sequence":181}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/call-log-model-CpeZwCfD.js","sequence":182}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/call-log-model-CpeZwCfD.js","sequence":183}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/calls-DCG7fUZf.js (31/158)","sequence":184}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/calls-DCG7fUZf.js","sequence":185}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/calls-DCG7fUZf.js","sequence":186}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/calls-DCG7fUZf.js","sequence":187}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/calls-DCG7fUZf.js","sequence":188}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/calls-DCG7fUZf.js","sequence":189}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/capacity-vUZAXcPD.js (32/158)","sequence":190}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/capacity-vUZAXcPD.js","sequence":191}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/capacity-vUZAXcPD.js","sequence":192}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/capacity-vUZAXcPD.js","sequence":193}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/capacity-vUZAXcPD.js","sequence":194}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/capacity-vUZAXcPD.js","sequence":195}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/captcha-slot-j4n3Nc7f.js (33/158)","sequence":196}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/captcha-slot-j4n3Nc7f.js","sequence":197}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/captcha-slot-j4n3Nc7f.js","sequence":198}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/captcha-slot-j4n3Nc7f.js","sequence":199}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/captcha-slot-j4n3Nc7f.js","sequence":200}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/captcha-slot-j4n3Nc7f.js","sequence":201}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/channels-SWO9HZqG.js (34/158)","sequence":202}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/channels-SWO9HZqG.js","sequence":203}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/channels-SWO9HZqG.js","sequence":204}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/channels-SWO9HZqG.js","sequence":205}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/channels-SWO9HZqG.js","sequence":206}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/channels-SWO9HZqG.js","sequence":207}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/channels-Y0gRbwDm.js (35/158)","sequence":208}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/channels-Y0gRbwDm.js","sequence":209}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/channels-Y0gRbwDm.js","sequence":210}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/channels-Y0gRbwDm.js","sequence":211}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/channels-Y0gRbwDm.js","sequence":212}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/channels-Y0gRbwDm.js","sequence":213}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/chart-cPBLMilJ.js (36/158)","sequence":214}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/chart-cPBLMilJ.js","sequence":215}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/chart-cPBLMilJ.js","sequence":216}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/chart-cPBLMilJ.js","sequence":217}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/chart-cPBLMilJ.js","sequence":218}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/chart-cPBLMilJ.js","sequence":219}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/check-0b_kYrkf.js (37/158)","sequence":220}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/check-0b_kYrkf.js","sequence":221}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/check-0b_kYrkf.js","sequence":222}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/check-0b_kYrkf.js","sequence":223}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/check-0b_kYrkf.js","sequence":224}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/check-0b_kYrkf.js","sequence":225}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/checkbox-e3ovZPoP.js (38/158)","sequence":226}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/checkbox-e3ovZPoP.js","sequence":227}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/checkbox-e3ovZPoP.js","sequence":228}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/checkbox-e3ovZPoP.js","sequence":229}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/checkbox-e3ovZPoP.js","sequence":230}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/checkbox-e3ovZPoP.js","sequence":231}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/chevron-left-DIN2Ek1E.js (39/158)","sequence":232}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/chevron-left-DIN2Ek1E.js","sequence":233}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/chevron-left-DIN2Ek1E.js","sequence":234}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/chevron-left-DIN2Ek1E.js","sequence":235}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/chevron-left-DIN2Ek1E.js","sequence":236}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/chevron-left-DIN2Ek1E.js","sequence":237}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/chevron-right-DuUaNFlx.js (40/158)","sequence":238}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/chevron-right-DuUaNFlx.js","sequence":239}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/chevron-right-DuUaNFlx.js","sequence":240}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/chevron-right-DuUaNFlx.js","sequence":241}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/chevron-right-DuUaNFlx.js","sequence":242}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/chevron-right-DuUaNFlx.js","sequence":243}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/chevron-up-hAb7t4FH.js (41/158)","sequence":244}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/chevron-up-hAb7t4FH.js","sequence":245}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/chevron-up-hAb7t4FH.js","sequence":246}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/chevron-up-hAb7t4FH.js","sequence":247}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/chevron-up-hAb7t4FH.js","sequence":248}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/chevron-up-hAb7t4FH.js","sequence":249}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/chrome-CdrtumgL.js (42/158)","sequence":250}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/chrome-CdrtumgL.js","sequence":251}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/chrome-CdrtumgL.js","sequence":252}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/chrome-CdrtumgL.js","sequence":253}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/chrome-CdrtumgL.js","sequence":254}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/chrome-CdrtumgL.js","sequence":255}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/circle-pause-C7WYH6bz.js (43/158)","sequence":256}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/circle-pause-C7WYH6bz.js","sequence":257}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/circle-pause-C7WYH6bz.js","sequence":258}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/circle-pause-C7WYH6bz.js","sequence":259}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/circle-pause-C7WYH6bz.js","sequence":260}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/circle-pause-C7WYH6bz.js","sequence":261}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/client-detail-DkEydV7V.js (44/158)","sequence":262}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/client-detail-DkEydV7V.js","sequence":263}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/client-detail-DkEydV7V.js","sequence":264}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/client-detail-DkEydV7V.js","sequence":265}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/client-detail-DkEydV7V.js","sequence":266}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/client-detail-DkEydV7V.js","sequence":267}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/clients-QhShwASt.js (45/158)","sequence":268}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/clients-QhShwASt.js","sequence":269}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/clients-QhShwASt.js","sequence":270}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/clients-QhShwASt.js","sequence":271}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/clients-QhShwASt.js","sequence":272}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/clients-QhShwASt.js","sequence":273}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/clipboard-list-DGqXx8sW.js (46/158)","sequence":274}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/clipboard-list-DGqXx8sW.js","sequence":275}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/clipboard-list-DGqXx8sW.js","sequence":276}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/clipboard-list-DGqXx8sW.js","sequence":277}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/clipboard-list-DGqXx8sW.js","sequence":278}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/clipboard-list-DGqXx8sW.js","sequence":279}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/clock-BcJ37Cri.js (47/158)","sequence":280}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/clock-BcJ37Cri.js","sequence":281}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/clock-BcJ37Cri.js","sequence":282}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/clock-BcJ37Cri.js","sequence":283}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/clock-BcJ37Cri.js","sequence":284}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/clock-BcJ37Cri.js","sequence":285}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/coins-pN4FrLyo.js (48/158)","sequence":286}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/coins-pN4FrLyo.js","sequence":287}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/coins-pN4FrLyo.js","sequence":288}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/coins-pN4FrLyo.js","sequence":289}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/coins-pN4FrLyo.js","sequence":290}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/coins-pN4FrLyo.js","sequence":291}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/config-BXdxcfpJ.js (49/158)","sequence":292}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/config-BXdxcfpJ.js","sequence":293}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/config-BXdxcfpJ.js","sequence":294}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/config-BXdxcfpJ.js","sequence":295}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/console-CoCSjJC6.js (50/158)","sequence":296}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/console-CoCSjJC6.js","sequence":297}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/console-CoCSjJC6.js","sequence":298}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/cookie-CKPv4dqO.js (51/158)","sequence":299}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/cookie-CKPv4dqO.js","sequence":300}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/cookie-CKPv4dqO.js","sequence":301}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/copy-hVJjLVdW.js (52/158)","sequence":302}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/copy-hVJjLVdW.js","sequence":303}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/copy-hVJjLVdW.js","sequence":304}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/createLucideIcon-BasLZcMv.js (53/158)","sequence":305}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/createLucideIcon-BasLZcMv.js","sequence":306}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/createLucideIcon-BasLZcMv.js","sequence":307}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/credits-DrE7prkP.js (54/158)","sequence":308}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/credits-DrE7prkP.js","sequence":309}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/credits-DrE7prkP.js","sequence":310}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/customers-BMkteDkI.js (55/158)","sequence":311}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/customers-BMkteDkI.js","sequence":312}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/customers-BMkteDkI.js","sequence":313}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/deleted-logins-DA7sKAbm.js (56/158)","sequence":314}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/deleted-logins-DA7sKAbm.js","sequence":315}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/deleted-logins-DA7sKAbm.js","sequence":316}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/download-pu7NapT7.js (57/158)","sequence":317}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/download-pu7NapT7.js","sequence":318}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/download-pu7NapT7.js","sequence":319}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/earnings-BCVoP6hs.js (58/158)","sequence":320}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/earnings-BCVoP6hs.js","sequence":321}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/earnings-BCVoP6hs.js","sequence":322}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/ellipsis-CdkKj5Fj.js (59/158)","sequence":323}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/ellipsis-CdkKj5Fj.js","sequence":324}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/ellipsis-CdkKj5Fj.js","sequence":325}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/employee-DoPHS7xX.js (60/158)","sequence":326}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/employee-DoPHS7xX.js","sequence":327}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/employee-DoPHS7xX.js","sequence":328}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/employee_extras-C1S1c6nk.js (61/158)","sequence":329}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/employee_extras-C1S1c6nk.js","sequence":330}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/employee_extras-C1S1c6nk.js","sequence":331}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/external-link-DFkl0oJS.js (62/158)","sequence":332}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/external-link-DFkl0oJS.js","sequence":333}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/external-link-DFkl0oJS.js","sequence":334}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/eye-4L7WA3J0.js (63/158)","sequence":335}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/eye-4L7WA3J0.js","sequence":336}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/eye-4L7WA3J0.js","sequence":337}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/file-pen-line-B1G0L840.js (64/158)","sequence":338}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/file-pen-line-B1G0L840.js","sequence":339}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/file-pen-line-B1G0L840.js","sequence":340}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/file-text-CnBR4dA_.js (65/158)","sequence":341}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/file-text-CnBR4dA_.js","sequence":342}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/file-text-CnBR4dA_.js","sequence":343}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/flame-nRYhHr8q.js (66/158)","sequence":344}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/flame-nRYhHr8q.js","sequence":345}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/flame-nRYhHr8q.js","sequence":346}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/gstStates-z8X7HFtq.js (67/158)","sequence":347}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/gstStates-z8X7HFtq.js","sequence":348}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/gstStates-z8X7HFtq.js","sequence":349}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/headphones-CIZyblK6.js (68/158)","sequence":350}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/headphones-CIZyblK6.js","sequence":351}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/headphones-CIZyblK6.js","sequence":352}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/health-BIfwi3nE.js (69/158)","sequence":353}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/health-BIfwi3nE.js","sequence":354}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/health-BIfwi3nE.js","sequence":355}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/help-CBguvEH1.js (70/158)","sequence":356}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/help-CBguvEH1.js","sequence":357}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/help-CBguvEH1.js","sequence":358}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/inbox-CNGcpjG3.js (71/158)","sequence":359}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/inbox-CNGcpjG3.js","sequence":360}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/inbox-CNGcpjG3.js","sequence":361}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/inbox-DXr5zsgZ.js (72/158)","sequence":362}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/inbox-DXr5zsgZ.js","sequence":363}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/inbox-DXr5zsgZ.js","sequence":364}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/index-DWM_MGzF.js (73/158)","sequence":365}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/index-DWM_MGzF.js","sequence":366}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/index-DWM_MGzF.js","sequence":367}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/indian-rupee-B2fv7pTU.js (74/158)","sequence":368}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/indian-rupee-B2fv7pTU.js","sequence":369}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/indian-rupee-B2fv7pTU.js","sequence":370}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/input-CKwjcpwz.js (75/158)","sequence":371}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/input-CKwjcpwz.js","sequence":372}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/input-CKwjcpwz.js","sequence":373}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/insights-TXwVRkrA.js (76/158)","sequence":374}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/insights-TXwVRkrA.js","sequence":375}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/insights-TXwVRkrA.js","sequence":376}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/invoices-XV9FLPeS.js (77/158)","sequence":377}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/invoices-XV9FLPeS.js","sequence":378}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/invoices-XV9FLPeS.js","sequence":379}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/jsx-runtime-Bir_6Y2T.js (78/158)","sequence":380}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/jsx-runtime-Bir_6Y2T.js","sequence":381}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/jsx-runtime-Bir_6Y2T.js","sequence":382}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/key-round-DAyggMUg.js (79/158)","sequence":383}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/key-round-DAyggMUg.js","sequence":384}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/key-round-DAyggMUg.js","sequence":385}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/keys-CdGWAu8A.js (80/158)","sequence":386}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/keys-CdGWAu8A.js","sequence":387}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/keys-CdGWAu8A.js","sequence":388}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/label-gHDlI7IW.js (81/158)","sequence":389}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/label-gHDlI7IW.js","sequence":390}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/label-gHDlI7IW.js","sequence":391}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/landmark-9PiNZCS4.js (82/158)","sequence":392}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/landmark-9PiNZCS4.js","sequence":393}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/landmark-9PiNZCS4.js","sequence":394}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/leads-Bn6DMcSx.js (83/158)","sequence":395}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/leads-Bn6DMcSx.js","sequence":396}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/leads-Bn6DMcSx.js","sequence":397}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/leads-Cx5f8xXG.js (84/158)","sequence":398}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/leads-Cx5f8xXG.js","sequence":399}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/leads-Cx5f8xXG.js","sequence":400}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/life-buoy-DOkpXlhM.js (85/158)","sequence":401}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/life-buoy-DOkpXlhM.js","sequence":402}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/life-buoy-DOkpXlhM.js","sequence":403}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/lightbulb-j51182_B.js (86/158)","sequence":404}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/lightbulb-j51182_B.js","sequence":405}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/lightbulb-j51182_B.js","sequence":406}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/link-2-D2IhozWL.js (87/158)","sequence":407}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/link-2-D2IhozWL.js","sequence":408}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/link-2-D2IhozWL.js","sequence":409}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/list-checks-B3PkxrpI.js (88/158)","sequence":410}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/list-checks-B3PkxrpI.js","sequence":411}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/list-checks-B3PkxrpI.js","sequence":412}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/lock-Dy36FJQS.js (89/158)","sequence":413}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/lock-Dy36FJQS.js","sequence":414}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/lock-Dy36FJQS.js","sequence":415}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/mail-BJmkeVML.js (90/158)","sequence":416}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/mail-BJmkeVML.js","sequence":417}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/mail-BJmkeVML.js","sequence":418}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/managed-B55Jkqdx.js (91/158)","sequence":419}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/managed-B55Jkqdx.js","sequence":420}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/managed-B55Jkqdx.js","sequence":421}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/message-circle-Db7tjldS.js (92/158)","sequence":422}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/message-circle-Db7tjldS.js","sequence":423}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/message-circle-Db7tjldS.js","sequence":424}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/mic-DwDUl081.js (93/158)","sequence":425}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/mic-DwDUl081.js","sequence":426}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/mic-DwDUl081.js","sequence":427}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/minus-Kf0SmG_a.js (94/158)","sequence":428}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/minus-Kf0SmG_a.js","sequence":429}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/minus-Kf0SmG_a.js","sequence":430}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/money-B1nXAKZU.js (95/158)","sequence":431}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/money-B1nXAKZU.js","sequence":432}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/money-B1nXAKZU.js","sequence":433}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/money-DXinGuPa.js (96/158)","sequence":434}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/money-DXinGuPa.js","sequence":435}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/money-DXinGuPa.js","sequence":436}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/notices-CrdKadio.js (97/158)","sequence":437}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/notices-CrdKadio.js","sequence":438}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/notices-CrdKadio.js","sequence":439}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/number-KQAnmPFP.js (98/158)","sequence":440}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/number-KQAnmPFP.js","sequence":441}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/number-KQAnmPFP.js","sequence":442}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/numbers-B-41iQsJ.js (99/158)","sequence":443}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/numbers-B-41iQsJ.js","sequence":444}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/numbers-B-41iQsJ.js","sequence":445}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/open-account-CfyiLP02.js (100/158)","sequence":446}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/open-account-CfyiLP02.js","sequence":447}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/open-account-CfyiLP02.js","sequence":448}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/overview-DHVSdeBQ.js (101/158)","sequence":449}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/overview-DHVSdeBQ.js","sequence":450}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/overview-DHVSdeBQ.js","sequence":451}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/page-DciQU5KQ.js (102/158)","sequence":452}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/page-DciQU5KQ.js","sequence":453}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/page-DciQU5KQ.js","sequence":454}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/pager-BqDDVtCw.js (103/158)","sequence":455}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/pager-BqDDVtCw.js","sequence":456}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/pager-BqDDVtCw.js","sequence":457}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/partner-CWD_xf5r.js (104/158)","sequence":458}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/partner-CWD_xf5r.js","sequence":459}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/partner-CWD_xf5r.js","sequence":460}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/partner-applications-86aCLsAG.js (105/158)","sequence":461}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/partner-applications-86aCLsAG.js","sequence":462}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/partner-applications-86aCLsAG.js","sequence":463}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/partners-DAdpvrsC.js (106/158)","sequence":464}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/partners-DAdpvrsC.js","sequence":465}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/partners-DAdpvrsC.js","sequence":466}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/pencil-line-G9ytOw6d.js (107/158)","sequence":467}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/pencil-line-G9ytOw6d.js","sequence":468}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/pencil-line-G9ytOw6d.js","sequence":469}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/phone-call-BraiOlqn.js (108/158)","sequence":470}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/phone-call-BraiOlqn.js","sequence":471}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/phone-call-BraiOlqn.js","sequence":472}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/phone-off-BYXcoMvG.js (109/158)","sequence":473}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/phone-off-BYXcoMvG.js","sequence":474}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/phone-off-BYXcoMvG.js","sequence":475}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/phone-outgoing-7l0oaj0O.js (110/158)","sequence":476}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/phone-outgoing-7l0oaj0O.js","sequence":477}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/phone-outgoing-7l0oaj0O.js","sequence":478}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/play-Db2YHvYp.js (111/158)","sequence":479}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/play-Db2YHvYp.js","sequence":480}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/play-Db2YHvYp.js","sequence":481}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/plus-C-tOTSSE.js (112/158)","sequence":482}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/plus-C-tOTSSE.js","sequence":483}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/plus-C-tOTSSE.js","sequence":484}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/portal-BNr2wD88.js (113/158)","sequence":485}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/portal-BNr2wD88.js","sequence":486}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/portal-BNr2wD88.js","sequence":487}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/prompt-DhYKA3Ly.js (114/158)","sequence":488}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/prompt-DhYKA3Ly.js","sequence":489}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/prompt-DhYKA3Ly.js","sequence":490}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/prompts-Dk23G4uL.js (115/158)","sequence":491}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/prompts-Dk23G4uL.js","sequence":492}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/prompts-Dk23G4uL.js","sequence":493}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/providers-CKG220BN.js (116/158)","sequence":494}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/providers-CKG220BN.js","sequence":495}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/providers-CKG220BN.js","sequence":496}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/public-screen-Cn8zPmzB.js (117/158)","sequence":497}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/public-screen-Cn8zPmzB.js","sequence":498}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/public-screen-Cn8zPmzB.js","sequence":499}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/radio-CNxR5S1K.js (118/158)","sequence":500}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/radio-CNxR5S1K.js","sequence":501}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/radio-CNxR5S1K.js","sequence":502}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/razorpay-eAwpKozD.js (119/158)","sequence":503}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/razorpay-eAwpKozD.js","sequence":504}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/razorpay-eAwpKozD.js","sequence":505}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/reason-dialog-BmXmYRmh.js (120/158)","sequence":506}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/reason-dialog-BmXmYRmh.js","sequence":507}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/reason-dialog-BmXmYRmh.js","sequence":508}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/refresh-cw-BXJi0I_R.js (121/158)","sequence":509}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/refresh-cw-BXJi0I_R.js","sequence":510}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/refresh-cw-BXJi0I_R.js","sequence":511}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/reports-CfZjewnE.js (122/158)","sequence":512}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/reports-CfZjewnE.js","sequence":513}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/reports-CfZjewnE.js","sequence":514}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/reset-password-HYJuo6OB.js (123/158)","sequence":515}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/reset-password-HYJuo6OB.js","sequence":516}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/reset-password-HYJuo6OB.js","sequence":517}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/root-2dKD1ZYM.js (124/158)","sequence":518}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/root-2dKD1ZYM.js","sequence":519}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/root-2dKD1ZYM.js","sequence":520}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/root-D9okVYqV.js (125/158)","sequence":521}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/root-D9okVYqV.js","sequence":522}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/root-D9okVYqV.js","sequence":523}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/rotate-ccw-clock-BlFQS292.js (126/158)","sequence":524}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/rotate-ccw-clock-BlFQS292.js","sequence":525}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/rotate-ccw-clock-BlFQS292.js","sequence":526}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/rotate-ccw-jxZqxLoT.js (127/158)","sequence":527}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/rotate-ccw-jxZqxLoT.js","sequence":528}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/rotate-ccw-jxZqxLoT.js","sequence":529}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/rotate-cw-B_3nAYKF.js (128/158)","sequence":530}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/rotate-cw-B_3nAYKF.js","sequence":531}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/rotate-cw-B_3nAYKF.js","sequence":532}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/send-BSCtRiMu.js (129/158)","sequence":533}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/send-BSCtRiMu.js","sequence":534}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/send-BSCtRiMu.js","sequence":535}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/settings-BtWgHGjX.js (130/158)","sequence":536}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/settings-BtWgHGjX.js","sequence":537}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/settings-BtWgHGjX.js","sequence":538}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/settings-tabs-DwWuiWBQ.js (131/158)","sequence":539}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/settings-tabs-DwWuiWBQ.js","sequence":540}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/settings-tabs-DwWuiWBQ.js","sequence":541}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/shield-alert-C1mSYKih.js (132/158)","sequence":542}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/shield-alert-C1mSYKih.js","sequence":543}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/shield-alert-C1mSYKih.js","sequence":544}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/shield-check-DwH9scHQ.js (133/158)","sequence":545}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/shield-check-DwH9scHQ.js","sequence":546}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/shield-check-DwH9scHQ.js","sequence":547}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/sign-in-DcU2PKav.js (134/158)","sequence":548}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/sign-in-DcU2PKav.js","sequence":549}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/sign-in-DcU2PKav.js","sequence":550}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/sign-in-DkVWHSpY.js (135/158)","sequence":551}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/sign-in-DkVWHSpY.js","sequence":552}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/sign-in-DkVWHSpY.js","sequence":553}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/sliders-horizontal-CZ2pnO9A.js (136/158)","sequence":554}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/sliders-horizontal-CZ2pnO9A.js","sequence":555}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/sliders-horizontal-CZ2pnO9A.js","sequence":556}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/sparkles-Dybf4NpD.js (137/158)","sequence":557}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/sparkles-Dybf4NpD.js","sequence":558}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/sparkles-Dybf4NpD.js","sequence":559}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/star-D-ci7T4z.js (138/158)","sequence":560}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/star-D-ci7T4z.js","sequence":561}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/star-D-ci7T4z.js","sequence":562}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/stats-CuXQbAAT.js (139/158)","sequence":563}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/stats-CuXQbAAT.js","sequence":564}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/stats-CuXQbAAT.js","sequence":565}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/stats-range-DpipZP9_.js (140/158)","sequence":566}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/stats-range-DpipZP9_.js","sequence":567}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/stats-range-DpipZP9_.js","sequence":568}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/team-CbDIH34I.js (141/158)","sequence":569}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/team-CbDIH34I.js","sequence":570}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/team-CbDIH34I.js","sequence":571}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/team-o0TksM6P.js (142/158)","sequence":572}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/team-o0TksM6P.js","sequence":573}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/team-o0TksM6P.js","sequence":574}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/text-qX3bJGmS.js (143/158)","sequence":575}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/text-qX3bJGmS.js","sequence":576}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/text-qX3bJGmS.js","sequence":577}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/today-54o5FZCx.js (144/158)","sequence":578}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/today-54o5FZCx.js","sequence":579}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/today-54o5FZCx.js","sequence":580}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/trash-qRXpgmlz.js (145/158)","sequence":581}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/trash-qRXpgmlz.js","sequence":582}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/trash-qRXpgmlz.js","sequence":583}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/triangle-alert-COOe8k27.js (146/158)","sequence":584}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/triangle-alert-COOe8k27.js","sequence":585}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/triangle-alert-COOe8k27.js","sequence":586}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/upload-qkWlsCyG.js (147/158)","sequence":587}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/upload-qkWlsCyG.js","sequence":588}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/upload-qkWlsCyG.js","sequence":589}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/useInfiniteQuery-Bxf_WsBF.js (148/158)","sequence":590}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/useInfiniteQuery-Bxf_WsBF.js","sequence":591}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/useInfiniteQuery-Bxf_WsBF.js","sequence":592}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/user-x-Drgdfl81.js (149/158)","sequence":593}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/user-x-Drgdfl81.js","sequence":594}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/user-x-Drgdfl81.js","sequence":595}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/users-Br1gMlWA.js (150/158)","sequence":596}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/users-Br1gMlWA.js","sequence":597}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/users-Br1gMlWA.js","sequence":598}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/verification-B7h2lqy8.js (151/158)","sequence":599}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/verification-B7h2lqy8.js","sequence":600}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/verification-B7h2lqy8.js","sequence":601}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/verify-BRwjc1KG.js (152/158)","sequence":602}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/verify-BRwjc1KG.js","sequence":603}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/verify-BRwjc1KG.js","sequence":604}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/volume-2-D93COGOd.js (153/158)","sequence":605}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/volume-2-D93COGOd.js","sequence":606}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/volume-2-D93COGOd.js","sequence":607}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/wallet-DWO7eq3c.js (154/158)","sequence":608}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/wallet-DWO7eq3c.js","sequence":609}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/wallet-DWO7eq3c.js","sequence":610}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/webhook-Dn9UZZW7.js (155/158)","sequence":611}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/webhook-Dn9UZZW7.js","sequence":612}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/webhook-Dn9UZZW7.js","sequence":613}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/workspace-ChRVTqQk.js (156/158)","sequence":614}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/workspace-ChRVTqQk.js","sequence":615}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/workspace-ChRVTqQk.js","sequence":616}}
+{"rea_progress":{"phase":"parse_javascript_source","completed":0,"total":1,"message":"Parsing and projecting assets/x-JMzAk5ah.js (157/158)","sequence":617}}
+{"rea_progress":{"phase":"javascript_worker_parse","completed":0,"total":1,"message":"JavaScript worker parse: assets/x-JMzAk5ah.js","sequence":618}}
+{"rea_progress":{"phase":"javascript_worker_static","completed":0,"total":1,"message":"JavaScript worker static: assets/x-JMzAk5ah.js","sequence":619}}
+{"rea_progress":{"phase":"javascript_worker_semantic","completed":0,"total":1,"message":"JavaScript worker semantic: assets/x-JMzAk5ah.js","sequence":620}}
+{"rea_progress":{"phase":"javascript_worker_projection","completed":0,"total":1,"message":"JavaScript worker projection: assets/x-JMzAk5ah.js","sequence":621}}
+{"rea_progress":{"phase":"javascript_worker_transfer","completed":0,"total":1,"message":"JavaScript worker transfer: assets/x-JMzAk5ah.js","sequence":622}}
+{"rea_progress":{"phase":"process_javascript_artifact_metadata","completed":0,"total":1,"message":"Processing metadata for index.html (158/158)","sequence":623}}
+{"rea_progress":{"phase":"build_javascript_application_graph","completed":0,"total":1,"message":"Constructing application and Electron boundary relationships","sequence":624}}
+{"rea_progress":{"phase":"seal_javascript_application_graph","completed":0,"total":1,"message":"Sealing the validated application graph","sequence":625}}
+{"rea_progress":{"phase":"build_javascript_semantic_graph","completed":0,"total":1,"message":"Binding and validating static semantic relationships","sequence":626}}
+{"rea_progress":{"phase":"seal_javascript_semantic_graph","completed":0,"total":1,"message":"Validating and sealing the semantic graph","sequence":627}}
+{"rea_progress":{"phase":"validate_javascript_application_result","completed":0,"total":1,"message":"Validating result metadata and cross-graph bindings","sequence":628}}
+{"rea_progress":{"phase":"create_javascript_application_evidence","completed":0,"total":1,"message":"Creating and hashing application analysis Evidence","sequence":629}}
+{"rea_progress":{"phase":"seal_javascript_application_result","completed":0,"total":1,"message":"Sealing the complete application analysis result","sequence":630}}
+{"rea_progress":{"phase":"validate_javascript_application_evidence","completed":0,"total":1,"message":"Validating the immutable application Evidence JSON","sequence":631}}
+{"rea_progress":{"phase":"hash_javascript_application_evidence","completed":0,"total":1,"message":"Hashing the complete application analysis Evidence","sequence":632}}
+{"rea_progress":{"phase":"analyze_javascript_application","completed":1,"total":1,"message":"Application graph and Electron boundaries reconstructed","terminal":true,"sequence":633}}

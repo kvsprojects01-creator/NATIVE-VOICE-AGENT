@@ -1,0 +1,1 @@
+{"code":"target_unavailable","category":"unavailable","message":"Analysis could not complete, and REA did not classify the failure. Review the reported details.","retryable":false,"remediation":{"action":"Analysis could not complete, and REA did not classify the failure. Review the reported details."},"details":{"operation":"analyze_web_bundle","reason":"target_not_allowed"}}
