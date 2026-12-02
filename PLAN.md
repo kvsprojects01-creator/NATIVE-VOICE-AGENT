@@ -28,3 +28,10 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
 - Failure: `tests/test_campaigns.py::test_launched_campaign_calls_every_contact_and_charges_credits` — campaign stays `running`, zero calls placed.
   - Root cause: the test posts `"calling_window": null` (meaning "any time"), but `Campaign.calling_window` has an ORM column default `"09:00-21:00"`, and SQLAlchemy applies a column default when the attribute is set to `None` on insert. So the campaign silently gets a 09:00–21:00 IST window; the runner skips it outside those hours. The test is wall-clock dependent (passes in daytime IST, fails at night). The frontend renders `null` as "any time", so the API contract is: explicit `null` = no window.
 - Warnings: StarletteDeprecationWarning (httpx TestClient) — harmless.
+
+### T2 (backend) — pytest green, boots, seeds, login — 2026-12-02 23:20 IST
+- TDD: added `test_calling_window_null_means_any_time_and_omitted_gets_default` (failed first), then fixed: removed the ORM default on `Campaign.calling_window` (null = any time) and apply `DEFAULT_WINDOW = "09:00-21:00"` in `create_campaign` only when the client omits the field. Seed campaign now sets its window explicitly. No schema change (column already nullable).
+- Added `tests/test_seed.py`: seed runs, second run is a no-op, demo user logs in, ledger reconciles.
+- `.venv/bin/python -m pytest -q` → **38 passed** (×3 runs, ~3 s; the previously-failing campaign test no longer depends on wall-clock time).
+- Fresh DB: `DATABASE_URL=sqlite:////tmp/vd_t2.db .venv/bin/python seed.py` → seeded (₹959.94, 18 calls, 18 leads); re-run → "nothing to do".
+- `uvicorn app.main:app --port 8010` (background) → `/health` 200; `POST /v1/auth/login` demo → 200 with access_token; wrong password → 401 error envelope; `/v1/billing` with token → 200.
