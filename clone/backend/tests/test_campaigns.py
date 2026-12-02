@@ -36,3 +36,11 @@ def test_campaign_cannot_launch_without_contacts(client, auth, employee):
     camp = client.post("/v1/campaigns", headers=auth, json={"name": "Empty", "employee_id": employee["id"]}).json()
     r = client.post(f"/v1/campaigns/{camp['id']}/launch", headers=auth)
     assert r.status_code == 409
+
+
+def test_calling_window_null_means_any_time_and_omitted_gets_default(client, auth, employee):
+    base = {"name": "W", "employee_id": employee["id"]}
+    explicit = client.post("/v1/campaigns", headers=auth, json={**base, "calling_window": None}).json()
+    assert explicit["calling_window"] is None
+    omitted = client.post("/v1/campaigns", headers=auth, json=base).json()
+    assert omitted["calling_window"] == "09:00-21:00"
