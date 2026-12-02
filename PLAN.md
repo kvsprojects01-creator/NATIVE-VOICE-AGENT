@@ -35,3 +35,10 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
 - `.venv/bin/python -m pytest -q` → **38 passed** (×3 runs, ~3 s; the previously-failing campaign test no longer depends on wall-clock time).
 - Fresh DB: `DATABASE_URL=sqlite:////tmp/vd_t2.db .venv/bin/python seed.py` → seeded (₹959.94, 18 calls, 18 leads); re-run → "nothing to do".
 - `uvicorn app.main:app --port 8010` (background) → `/health` 200; `POST /v1/auth/login` demo → 200 with access_token; wrong password → 401 error envelope; `/v1/billing` with token → 200.
+
+### T3 (backend) — route inventory — 2026-12-02 23:30 IST
+- New `clone/backend/scripts/dump_routes.py` writes `clone/backend/ROUTES.md` (method, full path, module, handler). It flattens FastAPI 0.165's nested `_IncludedRouter`s (plain `app.routes` only shows `/health`) and skips private `/__…` paths.
+- New `tests/test_routes_doc.py` fails when ROUTES.md drifts from the live app.
+- Result: **185 HTTP operations + 1 WebSocket (`/v1/ws`)**, matches `scripts/count_routes.py` (190 route objects incl. docs).
+- `pytest -q` → **39 passed**.
+- Notes for T4: current user is `/v1/me` (alias `/v1/accounts/me`; there is no `/v1/auth/me`); top-up is `/v1/billing/orders` + `/v1/billing/orders/{id}/confirm` (aliases `/v1/wallet/topup/order|verify`); API keys `/v1/api-keys` (alias `/v1/developer/keys`).
