@@ -20,6 +20,8 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
 | T7 | reviewer | Code review (ECC code-reviewer + mattpocock code-review), fix blockers | review notes in REVIEW.md |
 | T8 | lead | Graphify map of clone/, README run instructions verified, final report | README steps reproduce |
 | T9 | backend | Refresh-token rotation + revocation (deferred in REVIEW.md): server-side `refresh_tokens` table, rotate on refresh, family revoke on reuse, logout + logout-all; frontend stores rotated token with a single in-flight refresh | pytest ×3 green, `tsc -b`/build/`npm test` green, acceptance 8/8, draft PR |
+| T10 | backend | Exotel telephony provider: `ExotelTelephony` (env-only config, `TELEPHONY_PROVIDER=exotel`, simulator stays default), outbound placement, signed StatusCallback webhook with CallSid dedupe and status mapping, inbound Voicebot resolver routing to the employee bound to the ExoPhone, bidirectional media WebSocket bridged into STT→LLM→TTS with barge-in/clear, retries only for idempotent calls, clean ends on provider errors | pytest ×3 green with mocked Exotel HTTP + fake WS frames, ROUTES.md regenerated, draft PR stacked on #9 |
+| T11 | backend | Sarvam live readiness: verify STT/TTS/LLM request+response shapes against current docs and fix mismatches; streaming STT/TTS clients wired into the media bridge with batch fallback; FailoverChain per stage with per-turn latency; `scripts/live_check.py` (manual, opt-in); README for keys, Exotel test number, tunnel and Exotel flow setup | pytest ×3 green with mocked HTTP/WS, draft PR stacked on T10 |
 
 ## Status log
 (updated per task)
@@ -114,4 +116,44 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
 - `scripts_acceptance.py` **8/8** (fresh seeded DB, 0 console errors, 0 API ≥400), plus a browser check: with an
   expired access token, a page load's burst of 401s caused exactly **1** `/auth/refresh` and the rotated token was
   stored; the Sign out button sent `POST /auth/logout` (204) and the token then got 401.
+
+### T10 (backend) — Exotel telephony provider — 2026-12-06 IST
+- Branch `agent/backend/T10` from `origin/agent/backend/T9` (stacked on draft PR #9). No keys exist: built against the
+  official docs, configured only from env (`EXOTEL_SID/API_KEY/API_TOKEN/SUBDOMAIN/CALLER_ID/APP_ID/INBOUND_TOKEN`,
+  `PUBLIC_BASE_URL`), every Exotel request in tests served by `httpx.MockTransport`; no real calls were made.
+- TDD: `tests/test_exotel.py` (33 tests) written first; collection failed (no `media_bridge`/`exotel`/`audio` modules),
+  then implemented:
+  - `app/providers/exotel.py`: REST client (Basic auth, regional subdomain, `Calls/connect.json`, Call Details,
+    v2_beta ExoPhones) and `ExotelTelephony` (`realtime = True`). "Connect Voice AI" (`StreamUrl` + `StreamType=bidirectional`)
+    by default, "Connect with flow" (`Url=…/exoml/start_voice/<APP_ID>`) when `EXOTEL_APP_ID` is set. Retries with
+    exponential backoff + jitter: reads on timeout/429/5xx; call placement only on connect errors/429 (a 5xx or read
+    timeout is not retried: it could ring the customer twice).
+  - `app/live_calls.py`: placing (`TimeLimit` = what the balance affords), webhook events, inbound/flow resolver,
+    finalisation and reconciliation. Status map: queued/ringing→ringing, in-progress/answered→in_progress,
+    completed→completed + conversation outcome, busy→busy, no-answer/canceled→no_answer, failed→failed (all with
+    `ended_by=network`, no charge). Billing on `ConversationDuration` through the idempotent ledger behind an atomic claim
+    (`ended_at` stamp), so duplicate callbacks, the bridge and the reconciler can never bill twice.
+  - `provider_events` table (new table → `create_all` adds it) unique on (provider, CallSid, event): duplicates → `200 {"duplicate": true}`.
+  - `app/routers/telephony.py`: `POST /v1/telephony/exotel/status/{call_id}?t=` (per-call HMAC token since Exotel
+    doesn't sign webhooks; optional `EXOTEL_ALLOWED_IPS`; 64 KB cap; CallSid format + match, Status/EventType enums,
+    duration 0–14400), `GET|POST /v1/telephony/exotel/voicebot?t=<EXOTEL_INBOUND_TOKEN>` (dynamic Voicebot URL → `{"url": wss…}`;
+    inbound routed by the dialled ExoPhone to its bound employee, retried GETs return the same call),
+    `WS /v1/telephony/exotel/media/{call_id}?t=`, `GET /v1/telephony/status` (provider + missing env, no secrets).
+  - `app/media_bridge.py` + `app/providers/audio.py`: Exotel frames (connected/start/media/dtmf/mark/stop), PCM16 8 kHz
+    (+ mu-law, 16/24 kHz), energy VAD → STT → LLM → TTS FailoverChains (trace + `latency_ms`/`first_audio_ms` per turn),
+    replies in 200 ms frames (×320 bytes, ≥3.2 KB) + `mark`; caller speech while audio is queued → `clear` and the reply
+    is cancelled. Wrong CallSid → close 4403, bad token → 4401, unexpected error → 1011 with the error saved; credit/time
+    cap closes the socket (ends the Exotel leg).
+  - `services._run_call`: realtime providers hand off to `place_live_call`; missing env → call `failed`
+    (`telephony_misconfigured`) and its campaign pauses (no silent simulation); `failed` outcome is retryable within
+    the campaign's attempt limit. `runner.recover()` leaves live Exotel calls alone; the runner reconciles stale ones
+    every 60 s via Call Details.
+  - `scripts/bind_exophone.py`: operator-only binding of an ExoPhone to a workspace/employee (verified against the
+    account's ExoPhones). Not an API route because all workspaces share one Exotel account.
+- `ROUTES.md` regenerated: 191 HTTP operations + 2 WebSockets (`dump_routes.py` now documents the media socket's auth).
+- Boot check: `uvicorn` with `TELEPHONY_PROVIDER=exotel` + fake creds on a temp DB → `/health` 200, `/v1/telephony/status`
+  shows exotel/connect_voice_ai, forged status callback → 403; server killed by PID.
+- Unverified until a real account: `.json` suffix on connect, `StatusCallbackEvents[]` syntax in urlencoded bodies,
+  exact query fields of the Voicebot dynamic-URL GET, and hangup via socket close. Frontend untouched (the status
+  endpoint exists for a later indicator).
 

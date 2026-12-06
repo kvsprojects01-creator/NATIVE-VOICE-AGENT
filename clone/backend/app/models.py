@@ -281,6 +281,22 @@ class Call(Base):
     created_at: Mapped[datetime] = _created()
 
 
+class ProviderEvent(Base):
+    """One row per telephony webhook event, unique on (provider, call_sid, event_type): duplicate or retried
+    deliveries of the same event are recognised and never re-processed (so never billed twice)."""
+    __tablename__ = "provider_events"
+    __table_args__ = (UniqueConstraint("provider", "call_sid", "event_type", name="uq_provider_event"),)
+    id: Mapped[str] = _id()
+    provider: Mapped[str] = mapped_column(String(32))
+    call_sid: Mapped[str] = mapped_column(String(64), index=True)
+    event_type: Mapped[str] = mapped_column(String(32))  # answered|terminal|ringing
+    call_id: Mapped[str | None] = mapped_column(String(32), nullable=True, index=True)
+    status: Mapped[str] = mapped_column(String(32), default="")
+    duration_s: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    payload: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = _created()
+
+
 class ScheduledCall(Base):
     """One-off calls: instant lead intake, call-number, callbacks, test calls."""
     __tablename__ = "scheduled_calls"

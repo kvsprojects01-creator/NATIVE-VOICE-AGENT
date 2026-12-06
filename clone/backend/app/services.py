@@ -20,7 +20,7 @@ from .db import SessionLocal
 from .events import hub
 from .models import (Call, Campaign, Contact, Delivery, Employee, InboundMessage, Lead, PhoneNumber,
                      ScheduledCall, Transaction, Workspace, utcnow)
-from .providers.telephony import get_telephony
+from .providers.telephony import TelephonyConfigError, get_telephony, telephony_name
 from .providers.voice_ai import get_voice_ai
 from .security import make_token
 from .util import aware, check_outbound_url, inr, iso, row
@@ -205,7 +205,8 @@ def create_call(db: Session, *, ws_id: str, emp: Employee, to: str, source: str,
                 lead_id=lead_id, to_number=to if direction == "outbound" else (num.number if num else ""),
                 from_number=(num.number if num else "+918000000000") if direction == "outbound" else to,
                 source=source, attempt=attempt, tier=emp.tier, pre_call={"name": name, **(pre_call or {})},
-                direction=direction, is_web_call=is_web_call, provider=get_telephony().name)
+                direction=direction, is_web_call=is_web_call,
+                provider="simulator" if is_web_call else telephony_name())
     db.add(call)
     db.commit()
     return call
@@ -263,13 +264,22 @@ async def run_call(call_id: str, business_name: str = "") -> None:
 
 async def _run_call(call_id: str, business_name: str) -> None:
     scale = config.SIM_TIME_SCALE
-    telephony, ai = get_telephony(), get_voice_ai()
+    ai = get_voice_ai()
+    try:
+        telephony = get_telephony()
+    except TelephonyConfigError as e:
+        telephony, config_error = None, str(e)
     with SessionLocal() as db:
         c = db.get(Call, call_id)
         emp = db.get(Employee, c.employee_id)
         ws = db.get(Workspace, c.workspace_id)
-        if ws.balance_paise <= 0:
-            c.status, c.error, c.ended_at = "failed", "insufficient_credits", utcnow()
+        dials_out = c.direction == "outbound" and not c.is_web_call
+        error = ("insufficient_credits" if ws.balance_paise <= 0
+                 else "telephony_misconfigured" if dials_out and telephony is None else None)
+        if error:
+            if error == "telephony_misconfigured":
+                log.error("call %s not placed: %s", call_id, config_error)
+            c.status, c.error, c.ended_at = "failed", error, utcnow()
             db.commit()
             _emit_call(c)
             _after_call(db, c)
@@ -277,6 +287,14 @@ async def _run_call(call_id: str, business_name: str) -> None:
         c.status, c.started_at = "ringing", utcnow()
         db.commit()
         _emit_call(c)
+        live = dials_out and telephony.realtime
+    if live:  # real provider: the call continues through webhooks and the media stream (app/live_calls.py)
+        from .live_calls import place_live_call
+        await asyncio.to_thread(place_live_call, call_id)
+        return
+    with SessionLocal() as db:
+        c = db.get(Call, call_id)
+        emp = db.get(Employee, c.employee_id)
         if c.direction == "inbound" or c.is_web_call:
             from types import SimpleNamespace
             res = SimpleNamespace(status="answered", provider_call_id=f"web_{uuid.uuid4().hex[:12]}", ring_s=1)
@@ -337,6 +355,9 @@ async def _run_call(call_id: str, business_name: str) -> None:
         _after_call(db, c)
 
 
+RETRYABLE = ("no_answer", "busy", "failed")  # "failed": the provider could not place/complete the call
+
+
 def _after_call(db: Session, c: Call) -> None:
     """Update lead, campaign contact / scheduled call state, notify and fire deliveries."""
     lead = None
@@ -349,16 +370,16 @@ def _after_call(db: Session, c: Call) -> None:
             ct.last_call_id = c.id
             if c.status == "failed":  # not billed, not an attempt: put back and stop the campaign
                 ct.status = "pending"
-                if c.error == "insufficient_credits" and camp.status == "running":
-                    camp.status, camp.paused_reason = "paused", "insufficient_credits"
+                if c.error in ("insufficient_credits", "telephony_misconfigured") and camp.status == "running":
+                    camp.status, camp.paused_reason = "paused", c.error
                     hub.publish(camp.workspace_id, "campaign.updated", {"id": camp.id, "status": camp.status,
                                                                         "paused_reason": camp.paused_reason})
             else:
                 ct.attempts += 1
                 ct.last_outcome = c.outcome
-                if c.outcome in ("no_answer", "busy") and camp.retry_enabled and ct.attempts < camp.max_attempts:
+                if c.outcome in RETRYABLE and camp.retry_enabled and ct.attempts < camp.max_attempts:
                     ct.status, ct.next_attempt_at = "retry", utcnow() + timedelta(minutes=camp.retry_gap_min)
-                elif c.outcome in ("no_answer", "busy"):
+                elif c.outcome in RETRYABLE:
                     ct.status = "exhausted"
                 else:
                     ct.status = "completed"
@@ -375,7 +396,7 @@ def _after_call(db: Session, c: Call) -> None:
         sc.attempts += 1 if c.status == "completed" else 0
         if c.status == "failed":
             sc.status = "failed"
-        elif c.outcome in ("no_answer", "busy") and sc.attempts < sc.max_attempts:
+        elif c.outcome in RETRYABLE and sc.attempts < sc.max_attempts:
             sc.status, sc.run_at, sc.call_id = "pending", utcnow() + timedelta(minutes=5 * sc.attempts), None
         else:
             sc.status = "done"

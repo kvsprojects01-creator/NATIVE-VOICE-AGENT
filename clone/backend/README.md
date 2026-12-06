@@ -74,7 +74,16 @@ Frontend: `cd ../frontend && npm run dev` (port 5173, proxies `/v1` incl. the We
 | `RAZORPAY_WEBHOOK_SECRET` | – | Enables the signed `POST /v1/billing/razorpay/webhook` |
 | `POSTHOG_KEY` / `POSTHOG_HOST` | – / us.i.posthog.com | Onboarding funnel events (fire-and-forget) |
 | `ALLOW_PRIVATE_URLS` | unset | `1` lets webhook/custom-API URLs target private/loopback hosts (local dev only; SSRF guard otherwise) |
-| `TELEPHONY_PROVIDER` | `simulator` | `twilio`/`plivo` are stubs that only check their env vars |
+| `TELEPHONY_PROVIDER` | `simulator` | `exotel` places real calls (see "Real calls with Exotel" below); `twilio`/`plivo` are stubs |
+| `EXOTEL_SID` / `EXOTEL_API_KEY` / `EXOTEL_API_TOKEN` | – | Exotel account SID + API key/token (Basic auth). Required when `TELEPHONY_PROVIDER=exotel` |
+| `EXOTEL_SUBDOMAIN` | `api.exotel.com` | `api.in.exotel.com` for Mumbai-region accounts (the wrong one fails auth) |
+| `EXOTEL_CALLER_ID` | – | Default ExoPhone (caller ID) for employees without a bound number |
+| `EXOTEL_APP_ID` | – | Set to an App Bazaar flow id to dial through that flow ("Connect with flow"); unset = "Connect Voice AI" |
+| `EXOTEL_INBOUND_TOKEN` | – | Shared secret in the Voicebot applet URL; inbound calls are refused (503) until it is set |
+| `EXOTEL_ALLOWED_IPS` / `EXOTEL_TRUST_FORWARDED` | – / `0` | Optional CIDR allowlist for Exotel webhooks; `1` reads the client IP from `X-Forwarded-For` |
+| `EXOTEL_HTTP_TIMEOUT_S` / `EXOTEL_MAX_RETRIES` | 10 / 3 | Exotel REST timeout and attempts (see retry rules below) |
+| `EXOTEL_RING_TIMEOUT_S` / `EXOTEL_MAX_CALL_S` / `EXOTEL_RECORD` | 30 / 1800 / `0` | Ring time, hard call cap (also capped by the workspace balance), Exotel recording |
+| `VAD_RMS_THRESHOLD` / `VAD_END_SILENCE_MS` / `VAD_MIN_SPEECH_MS` / `BARGE_IN_MS` | 700 / 700 / 250 / 200 | Live-call turn detection and barge-in |
 
 No secret has a hard-coded value; keys are read from the environment only.
 
@@ -91,15 +100,66 @@ No secret has a hard-coded value; keys are read from the environment only.
 - Auth (PBKDF2 passwords, JWT access/refresh), API keys (SHA-256 hashed), lead intake, rate limit, WebSocket.
 
 **Simulated:**
-- Telephony: dialling is a deterministic simulator (~72% answered); Twilio/Plivo adapters are stubs.
+- Telephony by default: dialling is a deterministic simulator (~72% answered). `TELEPHONY_PROVIDER=exotel`
+  switches outbound and inbound calls to Exotel (built against the docs, tested with mocked HTTP only; see below).
+  Twilio/Plivo adapters are stubs.
 - Conversations without provider keys: scripted caller turns in 7 Indian languages, simulator LLM/TTS.
   Even with keys, the caller side is simulated (no live audio) — only the agent's LLM/TTS turns hit real APIs.
 - Telecom KYC (PAN/GST/Aadhaar/DigiLocker), number inventory and purchase (instant approval).
 - Google Calendar connect and test bookings.
 - Call recordings (a generated tone per turn, served from a signed URL).
 - Teaching by image/voice upload (stored as a knowledge note, no OCR/ASR).
-- Pipecat real-time pipeline: `app/providers/realtime_pipecat.py` is an outline, not wired into the runner.
+- Pipecat real-time pipeline: `app/providers/realtime_pipecat.py` is an outline, not wired in (live Exotel calls use
+  the built-in bridge in `app/media_bridge.py` instead).
 - Razorpay order creation (orders are local ids; checkout is a demo modal).
+
+## Real calls with Exotel
+
+`TELEPHONY_PROVIDER=exotel` + the `EXOTEL_*` variables above. Web test calls stay simulated; every other call
+(campaigns, instant leads, call-number, outbound test call, inbound) goes over Exotel.
+
+**Flow of an outbound call.** The runner calls `POST https://<EXOTEL_SUBDOMAIN>/v1/Accounts/<SID>/Calls/connect.json`
+with `From=<customer>`, `CallerId=<employee's ExoPhone or EXOTEL_CALLER_ID>`, `StreamUrl=wss://<PUBLIC_BASE_URL>/v1/telephony/exotel/media/<call_id>?t=<token>`,
+`StreamType=bidirectional`, `StatusCallback=https://<PUBLIC_BASE_URL>/v1/telephony/exotel/status/<call_id>?t=<token>`
+(`answered` + `terminal`, JSON), `CustomField=<call_id>`, `TimeLimit=<what the balance affords, ≤ EXOTEL_MAX_CALL_S>`.
+With `EXOTEL_APP_ID` set it sends `Url=http://my.exotel.com/<SID>/exoml/start_voice/<APP_ID>` instead of the stream
+fields, and the flow's Voicebot applet fetches the socket URL from the resolver below. The call is `ringing` until
+Exotel reports `answered`/opens the media socket (`in_progress`), and is finalised on the `terminal` callback:
+billed per second on `ConversationDuration` (fallback: the bridge's own measurement), exactly once.
+
+**Inbound.** A call to an ExoPhone runs your Exotel flow; its Voicebot applet uses the dynamic URL
+`https://<PUBLIC_BASE_URL>/v1/telephony/exotel/voicebot?t=<EXOTEL_INBOUND_TOKEN>`. We look up the dialled number,
+route to the employee bound to it and answer `{"url": "wss://…/media/<call_id>?t=…"}` (`404` unbound number,
+`402` no credits, `503` inbound not configured). Bind numbers with the operator script (not an API, because all
+workspaces share one Exotel account): `.venv/bin/python scripts/bind_exophone.py --workspace <id> --number 0XXXXXXXXXX --employee <id>`
+(checks the number against the account's ExoPhones).
+
+**Media bridge** (`app/media_bridge.py`): Exotel's JSON frames (`connected`, `start`, `media`, `dtmf`, `mark`, `stop`)
+carry base64 16-bit/8 kHz mono PCM (mu-law and 16/24 kHz also handled). An energy VAD finds caller utterances →
+STT → LLM → TTS (each a `FailoverChain`, traced per turn with `latency_ms` and `first_audio_ms`) → replies in
+200 ms frames (multiples of 320 bytes, ≥ 3.2 KB) followed by a `mark`. Caller speech while the bot's audio is
+still queued sends `clear` (barge-in). The socket closes at the call's credit/time limit or on an unexpected
+error (code 1011, error saved on the call), which ends the Exotel leg.
+
+**Security.** Exotel does not sign webhooks, so each per-call URL carries an HMAC token (403 without it), the
+inbound URL a shared secret, payloads are size-capped and validated (CallSid format and match, Status/EventType
+enums, durations 0–14400), events are deduplicated on `(CallSid, event)` so retries never bill twice, and
+`EXOTEL_ALLOWED_IPS` can restrict sources. **Retries:** reads retry on timeouts/429/5xx with exponential backoff;
+placing a call retries only when it provably never reached Exotel (connection refused/connect timeout) or was
+rejected with 429 — never after a 5xx/read timeout, which could ring the customer twice. A dial error ends the
+call as `failed` with no charge (retried within the campaign's attempt limit); missing env fails the call with
+`telephony_misconfigured` and pauses its campaign. Calls whose callback never arrives are reconciled every minute
+via the Call Details API. `GET /v1/telephony/status` shows the provider and what is missing (no secrets).
+
+Docs used: [Connect Voice AI](https://developer.exotel.com/docs/agentstream/connect-voice-ai),
+[Connect to flow](https://developer.exotel.com/docs/voice-v1/api-reference/connect-to-flow),
+[StatusCallback](https://developer.exotel.com/docs/voice-v1/api-reference/status-callback),
+[Stream & Voicebot applet](https://developer.exotel.com/docs/agentstream/stream-voicebot-applet),
+[Auth & webhooks](https://developer.exotel.com/docs/references/authentication),
+[ExoPhones](https://developer.exotel.com/docs/exophones/api-reference/list-numbers). Not confirmed without an
+account: whether `connect` needs the `.json` suffix, the accepted array syntax for `StatusCallbackEvents` in a
+urlencoded body, the exact query fields of the Voicebot dynamic-URL GET (`CallFrom`/`CallTo` vs `From`/`To` — both
+are read), and the REST hangup for a stream leg (we close the socket instead).
 
 ## Known limits
 
@@ -107,4 +167,6 @@ No secret has a hard-coded value; keys are read from the environment only.
   SQLite. Behind a reverse proxy, start uvicorn with `--proxy-headers` so throttling sees client IPs.
 - Access tokens are not revocable (stateless, 1 h default); only refresh tokens are. A replayed refresh token
   signs out that session (theft detection), so clients must share one in-flight refresh (see `src/lib/auth.ts`).
+- Live Exotel calls keep per-process state (open media sessions, the inbound/finalise locks): run one API worker.
+- Outcome of a live call is a keyword heuristic over the caller's words (no extra LLM call); unclear → `not_interested`.
 - Outbound webhook deliveries are attempted once (status and last error are recorded per delivery, no retry queue).

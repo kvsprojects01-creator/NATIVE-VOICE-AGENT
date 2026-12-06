@@ -27,9 +27,14 @@ def render(app) -> str:
              f"HTTP operations: **{len(http)}** · WebSocket: **{len(ws)}**", "",
              "| Method | Path | Module | Handler |", "|---|---|---|---|"]
     lines += [f"| {m} | `{p}` | {mod} | {name} |" for p, m, mod, name in http]
-    lines += ["", "## WebSocket", ""] + [f"- `{p}` (auth: `?token=<access JWT or API key>`, bad/missing token → close 4401)"
-                                         for p in ws]
+    lines += ["", "## WebSocket", ""] + [f"- `{p}` ({_ws_auth(p)})" for p in ws]
     return "\n".join(lines) + "\n"
+
+
+def _ws_auth(path: str) -> str:
+    if "/telephony/exotel/media/" in path:
+        return "Exotel media stream; auth: per-call `?t=<HMAC token>`, bad token → close 4401, wrong CallSid → 4403"
+    return "auth: `?token=<access JWT or API key>`, bad/missing token → close 4401"
 
 
 if __name__ == "__main__":
