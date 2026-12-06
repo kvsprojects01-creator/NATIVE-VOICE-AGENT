@@ -108,6 +108,10 @@ def parse_contacts(items: list[dict]) -> tuple[list[dict], list[dict]]:
             rejected.append({"row": i + 1, "error": "not an object"})
             continue
         item = {str(k).strip().lower(): v for k, v in raw.items() if k is not None}
+        nested = item.get("vars")
+        if isinstance(nested, dict):  # the UI sends {phone, name, vars: {...}}; flatten it like CSV columns
+            item.pop("vars")
+            item = {**{str(k).strip().lower(): v for k, v in nested.items() if k is not None}, **item}
         ph = item.pop("phone", None) or item.pop("mobile", None) or item.pop("phone_number", None) or item.pop("number", None)
         try:
             phone = normalize_phone(ph)

@@ -44,3 +44,17 @@ def test_calling_window_null_means_any_time_and_omitted_gets_default(client, aut
     assert explicit["calling_window"] is None
     omitted = client.post("/v1/campaigns", headers=auth, json=base).json()
     assert omitted["calling_window"] == "09:00-21:00"
+
+
+def test_contacts_accept_nested_vars_from_the_ui_as_well_as_flat_columns(client, auth, employee):
+    """The UI sends {phone, name, vars: {city}}; API clients send flat columns. Both must store vars flat,
+    so {{city}} placeholders resolve (the nested dict used to be stored as the string "{'city': 'Pune'}")."""
+    r = client.post("/v1/campaigns", headers=auth, json={"name": "Vars", "employee_id": employee["id"], "contacts": [
+        {"phone": "9876500001", "name": "Ravi", "vars": {"City": "Pune", "plan": "2BHK"}},
+        {"phone": "9876500002", "name": "Asha", "city": "Kochi"},
+        {"phone": "9876500003", "name": "Odd", "vars": "not-a-dict"}]})
+    assert r.status_code == 201, r.text
+    got = {c["name"]: c["vars"] for c in client.get(f"/v1/campaigns/{r.json()['id']}/contacts", headers=auth).json()}
+    assert got["Ravi"] == {"city": "Pune", "plan": "2BHK"}
+    assert got["Asha"] == {"city": "Kochi"}
+    assert got["Odd"] == {"vars": "not-a-dict"}

@@ -104,6 +104,7 @@ with sync_playwright() as p:
         pg.wait_for_url(re.compile(r"/employees/[^/]+/test$"), timeout=15000)
         state["emp_id"] = pg.url.split("/employees/")[1].split("/")[0]
         pg.wait_for_load_state("networkidle")
+        expect(pg.locator("main").get_by_text("Draft", exact=True)).to_have_count(1)  # one status badge, not two
         shot(pg, "02-employee-hired")
         return {"employee_id": state["emp_id"]}
 
@@ -111,7 +112,8 @@ with sync_playwright() as p:
     def _():
         pg.get_by_role("button", name="Start web test call").click()
         expect(pg.get_by_text("Test call result")).to_be_visible(timeout=30000)
-        pg.wait_for_timeout(500)
+        expect(pg.locator("main").get_by_text("Completed", exact=True)).to_be_visible(timeout=30000)  # the card follows the call live
+        pg.wait_for_timeout(300)
         shot(pg, "03-test-call-result")
         deadline = time.monotonic() + 30
         while time.monotonic() < deadline:  # the call is queued, then the simulator plays it out

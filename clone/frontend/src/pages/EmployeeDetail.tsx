@@ -5,7 +5,7 @@ import {
   Badge, Button, Card, Copy, Empty, ErrorBox, Field, Input, Modal, PageHeader, QueryState, Select, Spinner, StatusBadge, Table, Tabs, Td, Textarea, useRun, useToast,
 } from '../components/ui'
 import {
-  useAddDeliveryMutation, useAddKnowledgeMutation, useAssignNumberMutation, useDeleteDeliveryMutation, useDeleteEmployeeMutation, useDeleteKnowledgeMutation,
+  useAddDeliveryMutation, useAddKnowledgeMutation, useCallQuery, useAssignNumberMutation, useDeleteDeliveryMutation, useDeleteEmployeeMutation, useDeleteKnowledgeMutation,
   useDeliveriesQuery, useEmployeeActionMutation, useEmployeeQuery, useEmployeeStatsQuery, useEnableLeadWebhookMutation, useKnowledgeQuery, useLeadWebhookQuery,
   useNumbersQuery, useOutboundTestCallMutation, useRestoreVersionMutation, useRotateLeadSecretMutation, useSandboxChatMutation, useTestDeliveryMutation,
   useTestLeadWebhookMutation, useUpdateEmployeeMutation, useVersionsQuery, useVoicesQuery, useWebTestCallMutation,
@@ -43,7 +43,7 @@ export default function EmployeeDetail() {
       <Link to="/employees" className="mb-2 inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-ink"><ArrowLeft className="size-3.5" />Employees</Link>
       <PageHeader
         title={e.name}
-        sub={<span className="flex flex-wrap items-center gap-1.5">{e.role && <span>{e.role} ·</span>}<span>{CHANNELS[ch].label}</span><span>· {e.language}</span><StatusBadge value={e.status} />{e.is_published ? <Badge tone="ok">Published</Badge> : <Badge tone="warn">Draft</Badge>}{e.has_unpublished_changes && e.is_published && <Badge tone="warn">Unpublished changes</Badge>}</span>}
+        sub={<span className="flex flex-wrap items-center gap-1.5">{e.role && <span>{e.role} ·</span>}<span>{CHANNELS[ch].label}</span><span>· {e.language}</span><StatusBadge value={e.status} />{e.is_published ? <Badge tone="ok">Published</Badge> : e.status !== 'draft' && <Badge tone="warn">Draft</Badge>}{e.has_unpublished_changes && e.is_published && <Badge tone="warn">Unpublished changes</Badge>}</span>}
         actions={<>
           {ch === 'bulk' && <Link to={`/campaigns/new?employee=${encodeURIComponent(e.id)}`}><Button variant="outline"><Megaphone className="size-4" />Start campaign</Button></Link>}
           {e.has_unpublished_changes && e.is_published && <Button variant="outline" loading={actS.isLoading} onClick={() => run(act({ id, action: 'revert' }), 'Changes discarded')}><RotateCcw className="size-4" />Discard changes</Button>}
@@ -234,6 +234,12 @@ function TestTab({ e }: { e: Employee }) {
   const [msg, setMsg] = useState('')
   const [phone, setPhone] = useState('')
   const [result, setResult] = useState<TestCallResult | null>(null)
+  // The test-call endpoints return as soon as the call is queued; follow the call until it ends.
+  const callId = String(result?.call_id ?? result?.id ?? '')
+  const [poll, setPoll] = useState(0)
+  const live = useCallQuery(callId, { skip: !callId, pollingInterval: poll })
+  const status = live.data?.status ?? result?.status
+  useEffect(() => { setPoll(callId && status !== 'completed' && status !== 'failed' ? 1500 : 0) }, [callId, status])
   const endRef = useRef<HTMLDivElement>(null)
   useEffect(() => { endRef.current?.scrollIntoView({ block: 'nearest' }) }, [history])
 
@@ -270,7 +276,7 @@ function TestTab({ e }: { e: Employee }) {
           <div className="space-y-4">
             <div>
               <p className="mb-2 text-[13px] text-muted-foreground">Hear a full simulated call in the browser.</p>
-              <Button variant="outline" loading={w.isLoading} onClick={async () => { const r = await run(web(e.id), 'Test call finished'); if (r) setResult(r) }}><Globe className="size-4" />Start web test call</Button>
+              <Button variant="outline" loading={w.isLoading} onClick={async () => { const r = await run(web(e.id), 'Test call started'); if (r) setResult(r) }}><Globe className="size-4" />Start web test call</Button>
             </div>
             <form className="space-y-2" onSubmit={async (ev) => { ev.preventDefault(); if (!phoneOk) return; const r = await run(out({ id: e.id, to_number: phone.replace(/[\s-]/g, '') }), 'Calling your phone'); if (r) setResult(r) }}>
               <Field label="Or call my phone" hint="Uses credits at the normal per-minute rate.">{(id) => <Input id={id} type="tel" inputMode="tel" value={phone} onChange={(x) => setPhone(x.target.value)} placeholder="+91 98xxxxxxxx" />}</Field>
@@ -280,9 +286,9 @@ function TestTab({ e }: { e: Employee }) {
         </Card>
         {result && (
           <Card title="Test call result" actions={result.call_id || result.id ? <Link className="text-[13px] text-brand hover:underline" to={`/conversations?call=${encodeURIComponent(String(result.call_id ?? result.id))}`}>Open in Conversations</Link> : undefined}>
-            <div className="mb-2 flex gap-2"><StatusBadge value={result.status} />{typeof result.duration_s === 'number' && <Badge>{duration(result.duration_s)}</Badge>}</div>
+            <div className="mb-2 flex gap-2"><StatusBadge value={status} />{!!live.data?.duration_s && <Badge>{duration(live.data.duration_s)}</Badge>}{live.data?.outcome && <StatusBadge value={live.data.outcome} />}</div>
             {result.message && <p className="text-[13px] text-ink-2">{result.message}</p>}
-            {result.transcript && <Transcript turns={result.transcript} />}
+            {(live.data?.transcript ?? result.transcript) && <Transcript turns={live.data?.transcript ?? result.transcript ?? []} />}
           </Card>
         )}
       </div>
