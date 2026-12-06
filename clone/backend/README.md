@@ -6,6 +6,8 @@ fires scheduled calls.
 
 ## Run
 
+Needs Python 3.12 (what CI uses). From the repository root:
+
 ```bash
 cd clone/backend
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # once
@@ -29,6 +31,10 @@ Frontend: `cd ../frontend && npm run dev` (port 5173, proxies `/v1` incl. the We
   Each response carries `X-Request-ID` (echoed from the request when it's a safe token, generated otherwise).
 - Realtime: `ws://host/v1/ws?token=<access JWT or API key>`; events `call.updated`, `campaign.updated`,
   `lead.updated`, `credits.updated`. A bad or missing token is closed with code **4401**. Send `ping` → `pong`.
+- Login throttling: 5 failed `/v1/auth/login` attempts per (client IP, email) within 5 minutes → `429`
+  (`rate_limited`, `Retry-After`); a successful login clears the count. In-memory, per process.
+- Placeholders: `{{name}}`, `{{agent}}`, `{{biz}}` and any contact column (e.g. `{{city}}` from a CSV) are filled
+  into the welcome message and script per call; unknown keys render empty. Plain key lookup only.
 - Lead intake: `POST /lead-intake/{slug}` with header `X-Lead-Secret` (constant-time compared) and a JSON object
   with `phone` (+ any fields). `202` accepted · `401` no secret · `403` wrong secret · `404` unknown/disabled slug ·
   `422` bad phone/body · `413` body > 64 KB · `429` more than 60 requests/min per slug (in-memory, per process).
@@ -87,5 +93,7 @@ No secret has a hard-coded value; keys are read from the environment only.
 
 ## Known limits
 
-- The ledger lock and the intake rate limiter are per process: run a single API worker with SQLite.
+- The ledger lock, the intake rate limiter and the login throttle are per process: run a single API worker with
+  SQLite. Behind a reverse proxy, start uvicorn with `--proxy-headers` so throttling sees client IPs.
+- Refresh tokens are not rotated or revocable (see `REVIEW.md` at the repo root).
 - Outbound webhook deliveries are attempted once (status and last error are recorded per delivery, no retry queue).

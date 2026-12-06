@@ -1,4 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException
+import threading
+import time
+from collections import deque
+
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.orm import Session
 
@@ -58,11 +62,56 @@ def signup(body: SignupIn, db: Session = Depends(get_db)):
     return _tokens(user)
 
 
+# Login throttling: sliding window of failed attempts per (client IP, email).
+# shortcut: in-process memory, so limits are per worker and reset on restart; move to Redis for multi-worker.
+LOGIN_MAX_FAILURES, LOGIN_WINDOW_S = 5, 300.0
+_login_failures: dict[tuple[str, str], deque] = {}
+_login_lock = threading.Lock()
+
+
+def _login_key(request: Request, email: str) -> tuple[str, str]:
+    return (request.client.host if request.client else "unknown", email.strip().lower())
+
+
+def _login_blocked(key: tuple[str, str]) -> int:
+    """Seconds until the key may try again (0 = allowed)."""
+    now = time.monotonic()
+    with _login_lock:
+        if len(_login_failures) > 10_000:  # bound memory under credential-stuffing spam
+            for k in [k for k, q in _login_failures.items() if not q or now - q[-1] > LOGIN_WINDOW_S]:
+                del _login_failures[k]
+        q = _login_failures.get(key)
+        if not q:
+            return 0
+        while q and now - q[0] > LOGIN_WINDOW_S:
+            q.popleft()
+        if len(q) >= LOGIN_MAX_FAILURES:
+            return max(1, int(LOGIN_WINDOW_S - (now - q[0])) + 1)
+        return 0
+
+
+def _login_failed(key: tuple[str, str]) -> None:
+    with _login_lock:
+        _login_failures.setdefault(key, deque()).append(time.monotonic())
+
+
+def _login_ok(key: tuple[str, str]) -> None:
+    with _login_lock:
+        _login_failures.pop(key, None)
+
+
 @router.post("/auth/login")
-def login(body: LoginIn, db: Session = Depends(get_db)):
+def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
+    key = _login_key(request, body.email)
+    wait = _login_blocked(key)
+    if wait:
+        raise HTTPException(429, "Too many failed sign-in attempts. Try again in a few minutes.",
+                            headers={"Retry-After": str(wait)})
     user = db.query(User).filter_by(email=body.email.lower()).first()
     if not user or not verify_password(body.password, user.password_hash):
+        _login_failed(key)
         raise HTTPException(401, "Invalid email or password")
+    _login_ok(key)
     analytics.capture(user.id, "logged_in")
     return _tokens(user)
 

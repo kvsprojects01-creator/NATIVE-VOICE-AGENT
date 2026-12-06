@@ -21,6 +21,7 @@ from ..util import aware, normalize_phone, owned, row
 router = APIRouter(tags=["campaigns"])
 MAX_CONTACTS_PER_UPLOAD = 50000
 _WINDOW = re.compile(r"^\d{2}:\d{2}-\d{2}:\d{2}$")
+DEFAULT_WINDOW = "09:00-21:00"  # applied when the client omits calling_window; explicit null = any time
 
 
 class Settings(BaseModel):
@@ -107,6 +108,10 @@ def parse_contacts(items: list[dict]) -> tuple[list[dict], list[dict]]:
             rejected.append({"row": i + 1, "error": "not an object"})
             continue
         item = {str(k).strip().lower(): v for k, v in raw.items() if k is not None}
+        nested = item.get("vars")
+        if isinstance(nested, dict):  # the UI sends {phone, name, vars: {...}}; flatten it like CSV columns
+            item.pop("vars")
+            item = {**{str(k).strip().lower(): v for k, v in nested.items() if k is not None}, **item}
         ph = item.pop("phone", None) or item.pop("mobile", None) or item.pop("phone_number", None) or item.pop("number", None)
         try:
             phone = normalize_phone(ph)
@@ -158,7 +163,7 @@ def create_campaign(body: CampaignIn, ctx: Ctx = Depends(current)):
     emp = owned(ctx.db, Employee, body.employee_id, ctx.ws.id)
     if emp.status == "archived":
         raise HTTPException(409, "Employee is archived")
-    c = Campaign(workspace_id=ctx.ws.id, employee_id=emp.id, name=body.name)
+    c = Campaign(workspace_id=ctx.ws.id, employee_id=emp.id, name=body.name, calling_window=DEFAULT_WINDOW)
     _apply_settings(c, body, body.model_fields_set)
     ctx.db.add(c)
     ctx.db.commit()
