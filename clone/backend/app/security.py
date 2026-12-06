@@ -3,6 +3,7 @@ import hmac
 import secrets
 import time
 from dataclasses import dataclass
+from datetime import datetime, timezone
 
 import jwt
 from fastapi import Depends, HTTPException, Request
@@ -10,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from .config import ACCESS_TTL_S, JWT_SECRET, REFRESH_TTL_S
 from .db import get_db
-from .models import ApiKey, User, Workspace, utcnow
+from .models import ApiKey, RefreshToken, User, Workspace, new_id, utcnow
 
 _ITER = 200_000
 
@@ -48,6 +49,88 @@ def decode_token(token: str, kind: str) -> dict:
 
 def hash_api_key(key: str) -> str:
     return hashlib.sha256(key.encode()).hexdigest()
+
+
+# ---- server-side refresh tokens (rotation + reuse detection), see models.RefreshToken
+
+def _sha256(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def _revoke_family(db: Session, family_id: str) -> int:
+    return (db.query(RefreshToken).filter(RefreshToken.family_id == family_id, RefreshToken.revoked_at.is_(None))
+            .update({RefreshToken.revoked_at: utcnow()}, synchronize_session=False))
+
+
+def issue_refresh_token(db: Session, user_id: str, family_id: str | None = None, jti: str | None = None) -> str:
+    """Mint a refresh JWT and record its hash. A new family_id starts a new session. Caller commits."""
+    jti, family_id = jti or new_id(), family_id or new_id()
+    token = make_token(user_id, "refresh", jti=jti, fam=family_id)
+    exp = jwt.decode(token, options={"verify_signature": False})["exp"]
+    now = utcnow()
+    # Expired rows can go: their JWTs fail signature-time checks anyway, so they're useless for reuse detection.
+    db.query(RefreshToken).filter(RefreshToken.user_id == user_id, RefreshToken.expires_at < now).delete(
+        synchronize_session=False)
+    db.add(RefreshToken(id=jti, user_id=user_id, family_id=family_id, token_hash=_sha256(token), created_at=now,
+                        expires_at=datetime.fromtimestamp(exp, timezone.utc)))
+    return token
+
+
+REUSE_MSG = "Refresh token reuse detected; all sessions from that sign-in were signed out. Please sign in again."
+
+
+def rotate_refresh_token(db: Session, token: str) -> tuple[User, str]:
+    """Spend `token` and return its successor in the same family. Commits.
+
+    A token that was already rotated (or loses a concurrent race to be spent) was presented twice: revoke the family.
+    """
+    claims = decode_token(token, "refresh")
+    row = db.query(RefreshToken).filter_by(token_hash=_sha256(token)).first()
+    if not row or row.id != claims.get("jti") or row.user_id != claims.get("sub"):
+        raise HTTPException(401, "Invalid or expired token")
+    if row.revoked_at is not None:
+        if row.replaced_by is None:  # revoked by logout / logout-all / an earlier family revoke, not by rotation
+            raise HTTPException(401, "Session has been signed out. Please sign in again.")
+        _revoke_family(db, row.family_id)  # a rotated (spent) token came back: assume it was copied
+        db.commit()
+        raise HTTPException(401, REUSE_MSG)
+    user = db.get(User, row.user_id)
+    if not user:
+        raise HTTPException(401, "User not found")
+    new_jti = new_id()
+    # Conditional UPDATE: of two concurrent refreshes with the same token only one can flip revoked_at.
+    spent = (db.query(RefreshToken).filter(RefreshToken.id == row.id, RefreshToken.revoked_at.is_(None))
+             .update({RefreshToken.revoked_at: utcnow(), RefreshToken.replaced_by: new_jti},
+                     synchronize_session=False))
+    if spent != 1:
+        db.rollback()
+        _revoke_family(db, row.family_id)
+        db.commit()
+        raise HTTPException(401, REUSE_MSG)
+    new = issue_refresh_token(db, user.id, row.family_id, new_jti)
+    db.commit()
+    return user, new
+
+
+def revoke_refresh_session(db: Session, token: str) -> None:
+    """Logout: revoke the presented token's session (its whole family). Silently ignores unknown tokens."""
+    try:
+        claims = decode_token(token, "refresh")
+    except HTTPException:
+        return
+    row = db.query(RefreshToken).filter_by(token_hash=_sha256(token)).first()
+    if row and row.id == claims.get("jti"):
+        _revoke_family(db, row.family_id)
+        db.commit()
+
+
+def revoke_all_refresh_tokens(db: Session, user_id: str) -> int:
+    """Sign out everywhere: revoke every live refresh token of the user. Returns how many sessions were live."""
+    q = db.query(RefreshToken).filter(RefreshToken.user_id == user_id, RefreshToken.revoked_at.is_(None))
+    families = {f for (f,) in q.with_entities(RefreshToken.family_id).distinct()}
+    q.update({RefreshToken.revoked_at: utcnow()}, synchronize_session=False)
+    db.commit()
+    return len(families)
 
 
 @dataclass
