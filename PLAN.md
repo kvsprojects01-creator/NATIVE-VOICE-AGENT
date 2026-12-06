@@ -52,7 +52,9 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
 
 ### T5 (devops) — CI workflow — 2026-12-02 23:55 IST
 - `.github/workflows/ci.yml`: on `pull_request`, push to `main`, manual dispatch. Jobs: **backend** (Python 3.12, `pip install -r requirements.txt`, `python -m pytest -q`) and **frontend** (Node 22, `npm ci && npx tsc -b && npm run build && npm test`). Read-only token, 15-min timeouts, superseded runs cancelled.
-- CI result: _pending first run_
+- CI result: ✅ green. (Update 2026-12-06, T8: the GitHub API shows the `CI` workflow `active`; run
+  [46937980027](https://github.com/kvsprojects01-creator/NATIVE-VOICE-AGENT/actions/runs/46937980027) on PR #6
+  (head 01085b9) passed both jobs. PRs #1–#5 have no runs. Not blocked: Actions are enabled on the repo.)
 
 ### T6 (qa) — acceptance smoke — 2026-12-03 00:15 IST
 - Setup: fresh DB `DATABASE_URL=sqlite:////tmp/vd_t6.db` + `seed.py`; `uvicorn app.main:app --port 8000` and `npx vite --port 5173` in the background (simulator providers, no keys); Playwright Chromium headless shell (needed `apt-get install libatk1.0-0 libxcomposite1 libxdamage1 libatspi2.0-0` in this sandbox).
@@ -64,3 +66,25 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
 - **Bug found and fixed (TDD)**: the employee **Test** tab crashed to a blank page in current Chrome — `useEffect(() => el.scrollIntoView(...))` returned the Promise that Chrome's `scrollIntoView` now returns, and React called it as the cleanup. New `src/lib/effects.test.ts` (failed first) bans expression-bodied effects; fixed `EmployeeDetail.tsx` and `Shell.tsx`. `npm test` 7/7, `tsc -b` ok.
 - Screenshots: `clone/screenshots/accept-01…08-*.png` (new) + refreshed `desktop-*.png`, `mobile-*.png`.
 - UX issues seen (not fixed here, see REVIEW.md): the Test-call result card shows "Queued" with a "Test call finished" toast and never updates; the chat preview shows a raw `{{name}}` placeholder in the welcome line; the employee header shows the "Draft" badge twice.
+
+### T7 (reviewer) — code review + fixes — 2026-12-06 IST
+- Branch `agent/reviewer/T7` (stacked on #6), draft PR #7. Findings and deferrals in `REVIEW.md`.
+- TDD fixes: **HIGH** `{{placeholders}}` in welcome/script now filled from contact data (`render_placeholders`, key
+  lookup only, unknown → empty) and `_run_call` passes all CSV columns; **HIGH** UI contact uploads stored extra
+  columns as a stringified `vars` dict — now flattened; **MEDIUM** login throttling (5 failures / 5 min per IP+email
+  → 429 envelope) and send-time SSRF re-check for webhook deliveries. Test tab card follows the call live; single
+  Draft badge. Refresh-token rotation deferred (needs schema/migrations).
+- `pytest -q` → **49 passed** · `tsc -b` ✅ · `npm run build` ✅ · `npm test` 7/7 · `scripts_acceptance.py` **8/8**
+  (fresh seeded DB, 0 console errors, 0 API ≥400; campaign calls now carry `city` from the CSV).
+
+### T8 (lead) — graph, README verification, final status — 2026-12-06 IST
+- `graphify update clone` → 1173 nodes, 3823 edges, 66 communities (`graphify-out/`, cache ignored).
+- README verified by following it in a fresh clone of `agent/reviewer/T7` in `/tmp`: venv + `pip install`, `seed.py`
+  (re-run is a no-op), `uvicorn` → `/health`, `/docs` 200, demo login 200; `npm install`, `npm run build`, `npm test`
+  7/7, `npm run dev` → 5173 serves and proxies `/v1/auth/login` (200). Fixes: Python 3.12 / Node 22.6+ stated,
+  frontend `npm test` description updated, login throttle + placeholders documented, new root `README.md` with
+  quick start and a CI note (Actions must be enabled in Settings → Actions → General).
+- Fresh-clone runs exposed a flaky test (1 in ~11 runs): `test_scheduled_call_can_be_cancelled_but_not_twice`
+  raced the runner after `retry` (re-queued to run now, 50 ms tick). Test now asserts "no longer cancelled".
+  10/10 runs green after.
+- Remaining risks: see `REVIEW.md` (refresh-token revocation, localStorage tokens, single-worker limits).

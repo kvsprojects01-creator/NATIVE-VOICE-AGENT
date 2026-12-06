@@ -18,6 +18,7 @@ UI acceptance `scripts_acceptance.py` 8/8 (0 console errors, 0 API ≥400).
 | MEDIUM | Outbound webhook URLs were SSRF-checked only when saved; at send time a host could re-resolve to a private IP (DNS rebinding) or a row could predate the check. | `send_delivery` re-runs `util.check_outbound_url` (off the event loop) before posting, records `blocked: …` as the delivery error and counts a failure; `follow_redirects=False` made explicit. | `test_webhook_url_is_rechecked_for_ssrf_at_send_time` |
 | MEDIUM | Employee Test tab: result card stuck on "Queued" while a toast said "Test call finished". | `useCallQuery` polls the call (1.5 s) until `completed`/`failed`; toast now "Test call started". | acceptance step 4 asserts the card reaches "Completed" |
 | LOW | Employee header showed the "Draft" badge twice (status badge + publish badge). | Publish badge hidden when status is already `draft`. | acceptance asserts exactly one "Draft" |
+| LOW | (T8) Flaky `test_scheduled_call_can_be_cancelled_but_not_twice` (~1 in 11 runs): `retry` re-queues the call to run now and the test runner's 50 ms tick could pick it up before the `status=pending` listing. | Test asserts the call is no longer cancelled instead of still pending. | 10/10 runs green |
 
 ## Deferred (not fixed here)
 
