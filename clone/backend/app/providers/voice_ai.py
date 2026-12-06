@@ -152,6 +152,23 @@ def _script_lines(script: str, limit: int = 3) -> list[str]:
     return lines[:limit]
 
 
+_PLACEHOLDER = re.compile(r"\{\{\s*([^{}\s][^{}]*?)\s*\}\}")
+
+
+def render_placeholders(text: str, values: dict) -> str:
+    """Fill {{key}} from values (case-insensitive key lookup only; nothing is evaluated).
+    Unknown keys and empty values render as ''; `{{}}` is not a placeholder and is left as typed."""
+    if not text or "{{" not in text:
+        return text or ""
+    lookup = {str(k).strip().lower(): v for k, v in (values or {}).items()}
+
+    def sub(m: re.Match) -> str:
+        v = lookup.get(m.group(1).strip().lower())
+        return "" if v is None else str(v)
+
+    return _PLACEHOLDER.sub(sub, text)
+
+
 class SimSTT:
     name = "simulator"
 
@@ -389,13 +406,18 @@ class VoiceEngine:
         outcome = rnd.choices(OUTCOMES, weights=[0.4, 0.3, 0.3])[0]
         name = contact.get("name") or ""
         fmt = {"name": name, "agent": employee.get("name") or "Agent", "biz": business_name or "our team"}
-        plan = [("assistant", employee.get("welcome_message") or p["greet"].format(**fmt)), ("user", p["hello"])]
+        # values for {{placeholders}}: built-ins first, then every contact column (CSV extras) on top
+        values = {**fmt, "agent_name": fmt["agent"], "business": fmt["biz"], "business_name": fmt["biz"],
+                  **{k: v for k, v in (contact or {}).items() if v is not None}}
+        welcome = render_placeholders(employee.get("welcome_message") or "", values).strip()
+        plan = [("assistant", welcome or p["greet"].format(**fmt)), ("user", p["hello"])]
         for line in _script_lines(employee.get("script", "")) or [p["ask"]]:
-            plan += [("assistant", line), ("user", p["ack"] if rnd.random() < 0.5 else p["hello"])]
+            plan += [("assistant", render_placeholders(line, values)),
+                     ("user", p["ack"] if rnd.random() < 0.5 else p["hello"])]
         plan += [("user", p[outcome]), ("assistant", p["ack"] + " " + p["close"])]
 
         tts = self.tts_factory(employee.get("tier", "standard"), employee.get("voice"))
-        system = employee.get("script") or ""
+        system = render_placeholders(employee.get("script") or "", values)
         t, transcript, trace = 0.0, [], []
         for i, (role, scripted) in enumerate(plan):
             stages = []

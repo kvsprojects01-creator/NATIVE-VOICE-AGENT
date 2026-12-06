@@ -23,7 +23,7 @@ from .models import (Call, Campaign, Contact, Delivery, Employee, InboundMessage
 from .providers.telephony import get_telephony
 from .providers.voice_ai import get_voice_ai
 from .security import make_token
-from .util import aware, inr, iso, row
+from .util import aware, check_outbound_url, inr, iso, row
 
 log = logging.getLogger("services")
 IST = ZoneInfo("Asia/Kolkata")
@@ -287,7 +287,8 @@ async def _run_call(call_id: str, business_name: str) -> None:
         emp_d = {"name": emp.name, "language": emp.language, "welcome_message": emp.welcome_message,
                  "script": emp.script, "variables": emp.variables, "tier": emp.tier,
                  "voice": VOICES_BY_ID.get(emp.voice_id)}
-        contact = {"name": c.pre_call.get("name", ""), "phone": c.to_number}
+        # every pre-call column (CSV extras, lead fields) is available to {{placeholders}}
+        contact = {**(c.pre_call or {}), "name": (c.pre_call or {}).get("name", ""), "phone": c.to_number}
     await asyncio.sleep(res.ring_s * scale)
 
     if res.status != "answered":
@@ -409,11 +410,16 @@ async def send_delivery(delivery_id: str, payload: dict) -> dict:
                "X-Event-Id": payload.get("event_id", ""), "User-Agent": "telecall-clone-webhooks/1"}
     status, err = None, None
     try:
-        async with httpx.AsyncClient(timeout=10) as cl:
+        # re-check at send time: the host may now resolve to a private address (DNS rebinding), or the row
+        # may predate the save-time check. getaddrinfo blocks, so run it off the event loop.
+        await asyncio.to_thread(check_outbound_url, url)
+        async with httpx.AsyncClient(timeout=10, follow_redirects=False) as cl:
             r = await cl.post(url, content=body, headers=headers)
             status = r.status_code
             if status >= 300:
                 err = r.text[:300]
+    except HTTPException as e:
+        err = f"blocked: {e.detail}"
     except httpx.HTTPError as e:
         err = str(e)[:300] or e.__class__.__name__
     with SessionLocal() as db:
