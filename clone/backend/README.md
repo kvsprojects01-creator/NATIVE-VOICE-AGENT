@@ -6,6 +6,8 @@ fires scheduled calls.
 
 ## Run
 
+Needs Python 3.12 (what CI uses). From the repository root:
+
 ```bash
 cd clone/backend
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # once
@@ -25,10 +27,24 @@ Frontend: `cd ../frontend && npm run dev` (port 5173, proxies `/v1` incl. the We
 - Auth: `Authorization: Bearer <access JWT>` from `/v1/auth/login|signup|refresh`, or a workspace API key
   (`opk_…`, created at `/v1/api-keys`, alias `/v1/developer/keys`; the raw key is returned once). API keys can't
   manage API keys.
+- Sessions (refresh tokens): `/v1/auth/login|signup` start a session and return `refresh_token`; each
+  `POST /v1/auth/refresh` **rotates** it (the presented token is spent, the response carries its successor in the
+  same session; response shape unchanged: `access_token`, `refresh_token`, `token_type`, `user`). Clients must store
+  the new token and never send a spent one again: replaying a rotated token (or two concurrent refreshes with the
+  same token) is treated as theft and revokes that whole session → `401` (`unauthorized`, "reuse detected").
+  `POST /v1/auth/logout` `{refresh_token}` revokes that session (always `204`); `POST /v1/auth/logout-all` (Bearer)
+  revokes all of the user's sessions → `{"revoked": n}`. Stored server-side in `refresh_tokens` as SHA-256 hashes
+  only. Access JWTs stay stateless: they remain valid until `ACCESS_TTL_S` after logout. Refresh tokens issued
+  before this change have no server record and are rejected once (users sign in again). There are no
+  password-change/reset routes yet; when added they must call `revoke_all_refresh_tokens`.
 - Errors: every non-2xx is `{"error": {"code", "message", "request_id"}}` (validation errors add `details`).
   Each response carries `X-Request-ID` (echoed from the request when it's a safe token, generated otherwise).
 - Realtime: `ws://host/v1/ws?token=<access JWT or API key>`; events `call.updated`, `campaign.updated`,
   `lead.updated`, `credits.updated`. A bad or missing token is closed with code **4401**. Send `ping` → `pong`.
+- Login throttling: 5 failed `/v1/auth/login` attempts per (client IP, email) within 5 minutes → `429`
+  (`rate_limited`, `Retry-After`); a successful login clears the count. In-memory, per process.
+- Placeholders: `{{name}}`, `{{agent}}`, `{{biz}}` and any contact column (e.g. `{{city}}` from a CSV) are filled
+  into the welcome message and script per call; unknown keys render empty. Plain key lookup only.
 - Lead intake: `POST /lead-intake/{slug}` with header `X-Lead-Secret` (constant-time compared) and a JSON object
   with `phone` (+ any fields). `202` accepted · `401` no secret · `403` wrong secret · `404` unknown/disabled slug ·
   `422` bad phone/body · `413` body > 64 KB · `429` more than 60 requests/min per slug (in-memory, per process).
@@ -42,7 +58,7 @@ Frontend: `cd ../frontend && npm run dev` (port 5173, proxies `/v1` incl. the We
 |---|---|---|
 | `DATABASE_URL` | `sqlite:///<backend>/app.db` | SQLAlchemy URL |
 | `JWT_SECRET` | random, persisted to `.jwt_secret` (0600) | Token signing. **Set it in any shared deployment.** |
-| `ACCESS_TTL_S` / `REFRESH_TTL_S` | 3600 / 30 days | Token lifetimes |
+| `ACCESS_TTL_S` / `REFRESH_TTL_S` | 3600 / 30 days | Token lifetimes (refresh TTL restarts on each rotation) |
 | `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated allowed origins |
 | `PUBLIC_BASE_URL` | `http://localhost:8000` | Used in intake and recording URLs |
 | `RUNNER_ENABLED` | `1` | `0` disables the background campaign/scheduled-call runner (e.g. a read-only API replica) |
@@ -87,5 +103,8 @@ No secret has a hard-coded value; keys are read from the environment only.
 
 ## Known limits
 
-- The ledger lock and the intake rate limiter are per process: run a single API worker with SQLite.
+- The ledger lock, the intake rate limiter and the login throttle are per process: run a single API worker with
+  SQLite. Behind a reverse proxy, start uvicorn with `--proxy-headers` so throttling sees client IPs.
+- Access tokens are not revocable (stateless, 1 h default); only refresh tokens are. A replayed refresh token
+  signs out that session (theft detection), so clients must share one in-flight refresh (see `src/lib/auth.ts`).
 - Outbound webhook deliveries are attempted once (status and last error are recorded per delivery, no retry queue).

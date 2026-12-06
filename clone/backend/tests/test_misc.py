@@ -44,7 +44,9 @@ def test_scheduled_call_can_be_cancelled_but_not_twice(client, auth, employee):
     assert client.post(f"/v1/scheduled-calls/{sid}/cancel", headers=auth).json()["status"] == "cancelled"
     assert client.post(f"/v1/scheduled-calls/{sid}/cancel", headers=auth).status_code == 409
     assert client.post(f"/v1/scheduled-calls/{sid}/retry", headers=auth).json()["status"] == "pending"
-    assert sid in [s["id"] for s in client.get("/v1/scheduled-calls?status=pending", headers=auth).json()]
+    # retry re-queues it to run now, so the runner (50 ms tick in tests) may already have picked it up
+    status = {s["id"]: s["status"] for s in client.get("/v1/scheduled-calls", headers=auth).json()}[sid]
+    assert status != "cancelled"
 
 
 def test_voices_and_inbound_lists(client, auth):

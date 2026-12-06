@@ -1,4 +1,4 @@
-// Run: node --experimental-strip-types src/lib/csv.test.ts
+// Run: npm test
 import assert from 'node:assert/strict'
 import { normalizePhone, parseCsv } from './csv.ts'
 

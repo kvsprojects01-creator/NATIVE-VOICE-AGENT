@@ -37,6 +37,23 @@ class User(Base):
     created_at: Mapped[datetime] = _created()
 
 
+class RefreshToken(Base):
+    """Server-side record of an issued refresh JWT (its `jti`). Only a sha256 of the token is stored.
+
+    Every /auth/refresh revokes the presented token and issues its successor in the same `family_id` (one family =
+    one sign-in session). Presenting an already-revoked token means it was copied, so the whole family is revoked.
+    """
+    __tablename__ = "refresh_tokens"
+    id: Mapped[str] = _id()  # = the JWT's jti
+    user_id: Mapped[str] = mapped_column(String(32), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    family_id: Mapped[str] = mapped_column(String(32), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    created_at: Mapped[datetime] = _created()
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    replaced_by: Mapped[str | None] = mapped_column(String(32), nullable=True)
+
+
 class Workspace(Base):
     __tablename__ = "workspaces"
     id: Mapped[str] = _id()
@@ -153,7 +170,7 @@ class Campaign(Base):
     employee_id: Mapped[str] = mapped_column(String(32), ForeignKey("employees.id"), index=True)
     name: Mapped[str] = mapped_column(String(200))
     status: Mapped[str] = mapped_column(String(16), default="draft")  # draft|scheduled|running|paused|completed|cancelled
-    calling_window: Mapped[str | None] = mapped_column(String(16), nullable=True, default="09:00-21:00")
+    calling_window: Mapped[str | None] = mapped_column(String(16), nullable=True)  # null = any time
     timezone: Mapped[str] = mapped_column(String(64), default="Asia/Kolkata")
     calling_days: Mapped[list | None] = mapped_column(JSON, nullable=True)  # ["mon",..] or null = every day
     concurrency: Mapped[int] = mapped_column(Integer, default=2)
