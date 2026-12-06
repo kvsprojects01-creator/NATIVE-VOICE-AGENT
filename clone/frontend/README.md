@@ -17,6 +17,6 @@ UI acceptance (both servers up, Playwright + Chromium installed):
 
 - Brand: rename in `src/brand.ts` (`BRAND_NAME`).
 - API: every endpoint lives in `src/lib/api.ts`; response shapes in `src/lib/types.ts` (all optional fields, list endpoints accept a bare array or `{items}`).
-- Auth: access/refresh tokens in localStorage (XSS-readable; see `REVIEW.md`), Bearer header, one shared refresh on 401 (`src/lib/auth.ts`).
+- Auth: access/refresh tokens in localStorage (XSS-readable; see `REVIEW.md`), Bearer header. Refresh tokens rotate server-side and a replayed one signs the session out, so `src/lib/auth.ts` sends each refresh token at most once: concurrent 401s share one in-flight refresh, the rotated token from the response replaces the old one, a late 401 for an already-replaced access token just retries, and a Web Lock (`vd-token-refresh`) keeps two tabs from refreshing the same token. Sign out calls `POST /v1/auth/logout` before clearing tokens. Tested in `src/lib/auth.test.ts`.
 - Realtime: `src/lib/realtime.ts` opens `/v1/ws?token=…` and invalidates RTK Query tags on `call.updated`, `campaign.updated`, `lead.updated`, `credits.updated`.
 - Design tokens (light/dark) are CSS variables in `src/index.css`, mapped into Tailwind via `@theme inline`.

@@ -2,7 +2,7 @@ import threading
 import time
 from collections import deque
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.orm import Session
 
@@ -10,7 +10,8 @@ from .. import analytics
 from ..config import FREE_CREDITS
 from ..db import get_db
 from ..models import User, Workspace
-from ..security import Ctx, current, decode_token, hash_password, make_token, verify_password
+from ..security import (Ctx, current, hash_password, issue_refresh_token, make_token, revoke_all_refresh_tokens,
+                        revoke_refresh_session, rotate_refresh_token, verify_password)
 from ..services import credit, user_out, workspace_out
 
 router = APIRouter(tags=["auth"])
@@ -37,9 +38,16 @@ class MePatch(BaseModel):
     owner_name: str | None = Field(default=None, min_length=1, max_length=200)
 
 
-def _tokens(user: User) -> dict:
-    return {"access_token": make_token(user.id, "access"), "refresh_token": make_token(user.id, "refresh"),
+def _tokens(user: User, refresh_token: str) -> dict:
+    return {"access_token": make_token(user.id, "access"), "refresh_token": refresh_token,
             "token_type": "bearer", "user": user_out(user)}
+
+
+def _new_session(db: Session, user: User) -> dict:
+    """Sign-in: a new refresh-token family."""
+    rt = issue_refresh_token(db, user.id)
+    db.commit()
+    return _tokens(user, rt)
 
 
 def create_account(db: Session, email: str, password: str, name: str, business: str) -> tuple[User, Workspace]:
@@ -59,7 +67,7 @@ def signup(body: SignupIn, db: Session = Depends(get_db)):
         raise HTTPException(409, "An account with this email already exists")
     user, ws = create_account(db, body.email, body.password, body.name.strip(), body.business_name.strip())
     analytics.capture(user.id, "signed_up", {"workspace_id": ws.id})
-    return _tokens(user)
+    return _new_session(db, user)
 
 
 # Login throttling: sliding window of failed attempts per (client IP, email).
@@ -113,16 +121,27 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
         raise HTTPException(401, "Invalid email or password")
     _login_ok(key)
     analytics.capture(user.id, "logged_in")
-    return _tokens(user)
+    return _new_session(db, user)
 
 
 @router.post("/auth/refresh")
 def refresh(body: RefreshIn, db: Session = Depends(get_db)):
-    claims = decode_token(body.refresh_token, "refresh")
-    user = db.get(User, claims["sub"])
-    if not user:
-        raise HTTPException(401, "User not found")
-    return _tokens(user)
+    """Rotates: the presented refresh token is spent and the response carries its successor (store it)."""
+    user, rt = rotate_refresh_token(db, body.refresh_token)
+    return _tokens(user, rt)
+
+
+@router.post("/auth/logout", status_code=204)
+def logout(body: RefreshIn, db: Session = Depends(get_db)):
+    """Revokes the presented refresh token's session. Always 204, so it can't be used to probe tokens."""
+    revoke_refresh_session(db, body.refresh_token)
+    return Response(status_code=204)
+
+
+@router.post("/auth/logout-all")
+def logout_all(ctx: Ctx = Depends(current)):
+    """Revokes every refresh token of the signed-in user (all devices). Access tokens live out their short TTL."""
+    return {"revoked": revoke_all_refresh_tokens(ctx.db, ctx.user.id)}
 
 
 @router.get("/me")

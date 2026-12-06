@@ -19,6 +19,7 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
 | T6 | qa | Acceptance smoke: both servers up, `scripts_smoke.py` screenshots, key flows (signup/login, create agent, test call sim, campaign, leads CSV, billing sim) | screenshots in clone/screenshots, results in this file |
 | T7 | reviewer | Code review (ECC code-reviewer + mattpocock code-review), fix blockers | review notes in REVIEW.md |
 | T8 | lead | Graphify map of clone/, README run instructions verified, final report | README steps reproduce |
+| T9 | backend | Refresh-token rotation + revocation (deferred in REVIEW.md): server-side `refresh_tokens` table, rotate on refresh, family revoke on reuse, logout + logout-all; frontend stores rotated token with a single in-flight refresh | pytest ×3 green, `tsc -b`/build/`npm test` green, acceptance 8/8, draft PR |
 
 ## Status log
 (updated per task)
@@ -88,3 +89,29 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
   raced the runner after `retry` (re-queued to run now, 50 ms tick). Test now asserts "no longer cancelled".
   10/10 runs green after.
 - Remaining risks: see `REVIEW.md` (refresh-token revocation, localStorage tokens, single-worker limits).
+
+### T9 (backend) — refresh-token rotation and revocation — 2026-12-06 IST
+- Branch `agent/backend/T9` from `origin/agent/lead/T8` (stacked on draft PR #8).
+- TDD: `tests/test_refresh_tokens.py` (9 tests) written first; all failed for the intended reasons (no rotation,
+  no `RefreshToken` model, `/auth/logout(-all)` 404, 4/4 concurrent refreshes succeeded, no `refresh_tokens` table
+  after `create_all`). Then implemented:
+  - `RefreshToken` model / `refresh_tokens` table: `id` (= JWT `jti`), `user_id`, `family_id`, `token_hash`
+    (sha256, never the raw token), `created_at`, `expires_at`, `revoked_at`, `replaced_by`. New table, so the
+    existing `create_all` adds it to old DBs (test with an old-schema DB + manual check on a copy of `app.db`:
+    table added, 1 user / 18 calls intact, login → refresh → replay = 200/200/401).
+  - `/v1/auth/refresh` rotates (conditional UPDATE spends the token, successor in the same family); a replayed
+    rotated token revokes the family → 401 envelope "reuse detected"; a token revoked by logout → 401 "signed out".
+    Tokens without a server record (pre-T9) → 401. Response shape unchanged.
+  - `POST /v1/auth/logout` (revokes the presented token's session, always 204) and `POST /v1/auth/logout-all`
+    (Bearer, `{"revoked": n}`). No password change/reset routes exist, so nothing else to hook.
+  - Expired rows of a user are pruned whenever a new token is issued for that user.
+- Frontend (`src/lib/auth.ts`): single in-flight refresh already existed; added a stale-401 skip (callers pass the
+  access token they sent), a cross-tab Web Lock, and `logout()` (sign-out button now revokes server-side).
+  New `src/lib/auth.test.ts` (5); the new cases failed first, and mutation checks (removing the single-flight guard
+  or the stale guard) make it fail. Contract test now reads the `method:` of literal `fetch('/v1/…')` calls.
+- `ROUTES.md` regenerated: 187 HTTP operations (+ `/v1/auth/logout`, `/v1/auth/logout-all`) + 1 WebSocket.
+- `.venv/bin/python -m pytest -q` → **58 passed** ×3 · `npx tsc -b` ✅ · `npm run build` ✅ · `npm test` **12/12**.
+- `scripts_acceptance.py` **8/8** (fresh seeded DB, 0 console errors, 0 API ≥400), plus a browser check: with an
+  expired access token, a page load's burst of 401s caused exactly **1** `/auth/refresh` and the rotated token was
+  stored; the Sign out button sent `POST /auth/logout` (204) and the token then got 401.
+

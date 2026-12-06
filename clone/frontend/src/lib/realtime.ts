@@ -26,8 +26,9 @@ export function useRealtime(enabled: boolean) {
 
     const open = () => {
       if (stopped || !tokens.access) return
+      const sent = tokens.access
       const proto = location.protocol === 'https:' ? 'wss' : 'ws'
-      ws = new WebSocket(`${proto}://${location.host}/v1/ws?token=${encodeURIComponent(tokens.access)}`)
+      ws = new WebSocket(`${proto}://${location.host}/v1/ws?token=${encodeURIComponent(sent)}`)
       ws.onopen = () => { retry = 0; setConnected(true) }
       ws.onmessage = (ev) => {
         try {
@@ -40,7 +41,7 @@ export function useRealtime(enabled: boolean) {
         setConnected(false)
         if (stopped) return
         // Auth rejected: refresh once; if that fails the session is dead, so sign out instead of retrying forever.
-        if (isAuthClose(ev.code) && !(await refreshTokens())) return tokens.clear()
+        if (isAuthClose(ev.code) && !(await refreshTokens(sent))) return tokens.clear()
         if (stopped) return
         timer = setTimeout(open, backoffMs(retry++))
       }

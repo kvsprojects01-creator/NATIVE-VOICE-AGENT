@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { BarChart3, Code2, Coins, CreditCard, Hash, HelpCircle, House, LogOut, Menu, MessagesSquare, Monitor, Moon, PhoneIncoming, Settings, Sparkles, Sun, Users, Zap, Megaphone, Target } from 'lucide-react'
 import { BRAND_NAME } from '../brand'
 import { api, useMeQuery } from '../lib/api'
-import { tokens } from '../lib/auth'
+import { logout } from '../lib/auth'
 import { inr } from '../lib/format'
 import { useRealtime } from '../lib/realtime'
 import { store } from '../store'
@@ -54,8 +54,9 @@ export function useTheme() {
   return [theme, setTheme] as const
 }
 
-export function signOut() {
-  tokens.clear()
+/** Revokes this session's refresh token on the server, then clears local state. */
+export async function signOut() {
+  await logout()
   store.dispatch(api.util.resetApiState())
 }
 

@@ -42,10 +42,14 @@ function literalCalls(): string[] {
   const files = readdirSync(SRC, { recursive: true }).map(String).filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.test.ts'))
   const out: string[] = []
   for (const f of files) {
-    for (const m of readFileSync(join(SRC, f), 'utf8').matchAll(/[`'](\/v1\/[^`'?$]*(?:\$\{[^}]+\}[^`'?$]*)*)/g)) {
+    const src = readFileSync(join(SRC, f), 'utf8')
+    for (const m of src.matchAll(/[`'](\/v1\/[^`'?$]*(?:\$\{[^}]+\}[^`'?$]*)*)/g)) {
       const p = m[1].replace(/\$\{[^}]+\}/g, '{}')
       if (p === '/v1/ws') continue
-      out.push(`${p === '/v1/auth/refresh' ? 'POST' : 'GET'} ${p}`)
+      // fetch(url, { method: 'POST', ... }): the method follows the literal inside the same call
+      const init = src.slice(m.index! + m[0].length, m.index! + m[0].length + 80)
+      const method = /^[`']\s*,\s*\{\s*method:\s*'(\w+)'/.exec(init)?.[1] ?? 'GET'
+      out.push(`${method} ${p}`)
     }
   }
   return out
