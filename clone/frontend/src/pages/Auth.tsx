@@ -20,7 +20,7 @@ export default function Auth({ mode }: { mode: 'login' | 'signup' }) {
     if (isSignup && f.password.length < 8) return setErr({ message: 'Password must be at least 8 characters.' })
     try {
       const r = isSignup ? await signup(f).unwrap() : await login({ email: f.email, password: f.password }).unwrap()
-      tokens.set(r.access_token, r.refresh_token)
+      tokens.set(r.access_token)
     } catch (e) {
       setErr(e)
     }

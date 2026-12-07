@@ -6,7 +6,7 @@ import random
 import sys
 from datetime import timedelta
 
-from app.db import Base, SessionLocal, engine
+from app.db import SessionLocal, create_schema
 from app.models import (Call, Campaign, Contact, Employee, InboundMessage, Lead, Payment, PhoneNumber, User,
                         utcnow)
 from app.providers.voice_ai import SimLLM, SimSTT, SimTTS, FailoverChain, VoiceEngine
@@ -45,7 +45,7 @@ def _finish(db, engine_, call: Call, emp: Employee, biz: str, when) -> None:
 
 
 def seed() -> bool:
-    Base.metadata.create_all(engine)
+    create_schema()
     rnd = random.Random(42)
     eng = _sim_engine()
     with SessionLocal() as db:
@@ -87,7 +87,7 @@ def seed() -> bool:
         reception.number_id = num.id
         db.commit()
 
-        camp = Campaign(workspace_id=ws.id, employee_id=sales.id, name="Diwali 2BHK enquiries", status="paused",
+        camp = Campaign(workspace_id=ws.id, employee_id=sales.id, name="Diwali 2BHK enquiries", status="paused", calling_window="09:00-21:00",
                         paused_reason="user", concurrency=2, launched_at=now - timedelta(days=6),
                         created_at=now - timedelta(days=7))
         db.add(camp)

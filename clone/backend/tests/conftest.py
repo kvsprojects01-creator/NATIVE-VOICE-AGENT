@@ -7,10 +7,11 @@ import uuid
 from pathlib import Path
 
 _tmp = tempfile.mkdtemp(prefix="vaanidesk-test-")
+# TEST_DATABASE_URL=postgresql+psycopg://… runs the suite on Postgres (CI job); its tables are dropped first.
 os.environ.update({
-    "DATABASE_URL": f"sqlite:///{_tmp}/test.db", "JWT_SECRET": "test-secret-" + uuid.uuid4().hex,
+    "DATABASE_URL": os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{_tmp}/test.db", "JWT_SECRET": "test-secret-" + uuid.uuid4().hex,
     "SIM_TIME_SCALE": "0.0005", "RUNNER_TICK_S": "0.05", "INSTANT_DELAY_S": "3600", "RUNNER_ENABLED": "1",
-    "VOICE_STAGE_TIMEOUT_S": "2",
+    "VOICE_STAGE_TIMEOUT_S": "2", "COOKIE_SECURE": "0",
 })
 for k in ("SARVAM_API_KEY", "CARTESIA_API_KEY", "OPENAI_API_KEY", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET",
           "POSTHOG_KEY"):
@@ -25,6 +26,9 @@ from app.main import app  # noqa: E402
 
 @pytest.fixture(scope="session")
 def client():
+    if os.environ.get("TEST_DATABASE_URL"):  # a reused server database: start from empty tables
+        from app.db import Base, engine
+        Base.metadata.drop_all(engine)
     with TestClient(app) as c:  # runs lifespan: tables + background runner
         yield c
 

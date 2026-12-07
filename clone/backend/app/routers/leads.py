@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, or_
 
+from ..db import json_field, json_field_eq
 from ..events import hub
 from ..models import Employee, Lead, LeadNote, utcnow
 from ..security import Ctx, current
@@ -45,9 +46,8 @@ def _filtered(ctx: Ctx, campaign=None, campaign_id=None, employee=None, employee
         if not isinstance(want, dict):
             raise HTTPException(422, "captured must be a JSON object or a field key")
         for k, v in want.items():
-            path = f'$."{str(k).replace(chr(34), "")}"'
-            qy = qy.filter(func.json_extract(Lead.captured, path).isnot(None) if v is None
-                           else func.json_extract(Lead.captured, path) == v)
+            qy = qy.filter(json_field(Lead.captured, k).isnot(None) if v is None
+                           else json_field_eq(Lead.captured, k, v))
     return qy
 
 
@@ -90,7 +90,7 @@ def breakdown(by: str = "outcome", f: dict = Depends(_filters), ctx: Ctx = Depen
         col = getattr(Lead, by)
         rows = qy.with_entities(col, func.count()).group_by(col).all()
     elif by.startswith("captured."):
-        col = func.json_extract(Lead.captured, f'$."{by[9:].replace(chr(34), "")}"')
+        col = json_field(Lead.captured, by[9:])
         rows = qy.with_entities(col, func.count()).group_by(col).all()
     else:
         raise HTTPException(422, "by must be outcome|status|source|priority|employee_id|campaign_id|captured.<key>")

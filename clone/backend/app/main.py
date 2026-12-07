@@ -12,9 +12,9 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import config, runner
-from .db import Base, engine
+from .db import create_schema
 from .events import hub
-from .routers import auth, billing, calls, campaigns, employees, leads, misc, numbers
+from .routers import auth, billing, calls, campaigns, employees, leads, misc, numbers, telephony
 
 log = logging.getLogger("app")
 CODES = {400: "bad_request", 401: "unauthorized", 402: "insufficient_credits", 403: "forbidden", 404: "not_found",
@@ -40,8 +40,11 @@ for _name in ("uvicorn.access", "uvicorn.error"):
 
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(engine)
+    create_schema()
     hub.loop = asyncio.get_running_loop()
+    if config.REDIS_URL:  # several workers: fan realtime events out through Redis
+        import redis
+        hub.start_bus(redis.Redis.from_url(config.REDIS_URL, socket_connect_timeout=2, health_check_interval=30))
     task = asyncio.create_task(runner.run_forever()) if config.RUNNER_ENABLED else None
     try:
         yield
@@ -50,6 +53,8 @@ async def lifespan(app: FastAPI):
             task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await task
+        if hub.bus is not None:
+            hub.stop_bus()
         hub.loop = None
 
 
@@ -97,7 +102,7 @@ async def unhandled(request: Request, exc: Exception):
 
 
 for r in (auth.router, employees.router, campaigns.router, calls.router, leads.router, numbers.router,
-          billing.router, misc.router, misc.public):
+          billing.router, misc.router, telephony.router, misc.public):
     app.include_router(r, prefix="/v1")
 app.include_router(misc.public)  # documented public intake URL: /lead-intake/{slug}
 
