@@ -157,3 +157,34 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
   exact query fields of the Voicebot dynamic-URL GET, and hangup via socket close. Frontend untouched (the status
   endpoint exists for a later indicator).
 
+
+### T11 (backend) — Sarvam live readiness — 2026-12-07 IST
+- Branch `agent/backend/T11` from `agent/backend/T10` (ddc4ff6; stacked on draft PR #10). PR #10 CI checked first:
+  both jobs green on ddc4ff6 (backend pytest, frontend tsc/build/test), no commit statuses; no fix needed.
+- Docs re-read (docs.sarvam.ai, Dec 2026): REST STT/TTS, chat v1/v2, realtime STT and TTS WebSockets; OpenAI
+  `/v1/audio/transcriptions`. `tests/test_sarvam.py` (written first) matched the docs, so no test was changed.
+- Fixes found against the docs (`app/providers/voice_ai.py`): every HTTP call goes through `_client()` with a
+  module `_transport` hook (tests inject `httpx.MockTransport`); TTS sends `output_audio_codec: wav` and drops a
+  speaker the model doesn't have (`BULBUL_V3_SPEAKERS` = the 37 v3 names, v4-flash takes `<name>_<lang>_<style>`;
+  a mismatch is a 400 at Sarvam); chat routes `sarvam-105b*` to `/v1/chat/completions` and other models (e.g.
+  `gemma4`) to `/v2`, and sends `reasoning_effort: null` on `sarvam-105b` (reasoning is on by default there);
+  an empty LLM/TTS answer raises `EmptyReply` so the FailoverChain moves on; new `OpenAISTT` (default
+  `gpt-transcribe`; `gpt-4o-*-transcribe` are deprecated) — STT order is now `sarvam,openai` (+ simulator).
+- New `app/providers/sarvam_stream.py`: `SarvamStreamingSTT` (`wss://api.sarvam.ai/speech-to-text-realtime/ws`,
+  saaras:v4, linear16, `endpointing=vad`, `audio_input`/`end`, events → `SttEvent`, fatal `error` → `StreamError`)
+  and `SarvamStreamingTTS` (`wss://api.sarvam.ai/text-to-speech/ws?model=…&send_completion_event=true`,
+  `config`/`text`/`flush`, linear16 @ 8 kHz chunks until `final`, `error` → `StreamError`, per-message timeout).
+- `app/media_bridge.py`: behind `SARVAM_API_KEY` + `SARVAM_STREAMING` (default `1`), caller audio goes to the STT
+  socket; server `vad.speech_start` while the bot talks → `clear` (barge-in), `transcript.final` → LLM turn; replies
+  stream from the TTS socket as they arrive (premium tier keeps the batch chain, Cartesia first). Any stream failure
+  switches that direction to energy VAD / REST for the rest of the call and is recorded as a `sarvam-stream` entry in
+  the next trace's `failed`. `websockets>=13.0` added to requirements (17.4 already installed via uvicorn[standard]).
+- `scripts/live_check.py`: manual TTS→STT→LLM round trip (+ `--stream` for both sockets) printing per-stage ms;
+  exits 0 with a note without `SARVAM_API_KEY`, refuses to run when `CI` is set. Never run here (no key, no paid calls).
+- README: env table, "Going live" (keys, Exotel test number, ngrok/cloudflared tunnel for `PUBLIC_BASE_URL`, App Bazaar
+  Call Start → Voicebot (dynamic URL) → Hangup, ExoPhone binding), streaming in the media bridge section.
+- `.venv/bin/python -m pytest -q` → **120 passed** ×3 (29 new in test_sarvam). Routes unchanged (ROUTES.md identical).
+  Boot check with a fake key + `TELEPHONY_PROVIDER=exotel`: `/health` 200, stream factories resolve; server killed by PID.
+- Unverified without real keys: live latency, Sarvam's actual handshake/close behaviour and chunk sizes, whether
+  8 kHz realtime STT accuracy is acceptable on phone audio, OpenAI fallback quality for Indian languages, and the
+  Exotel items listed under T10.

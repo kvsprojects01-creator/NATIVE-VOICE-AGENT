@@ -45,6 +45,7 @@ RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "rzp_test_simulated")
 RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "")
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
 OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+OPENAI_STT_MODEL = os.environ.get("OPENAI_STT_MODEL", "gpt-transcribe")
 TELEPHONY_PROVIDER = os.environ.get("TELEPHONY_PROVIDER", "simulator")  # simulator | exotel (twilio/plivo: stubs)
 
 # ---- voice pipeline (Sarvam / Cartesia / OpenAI); a provider is used only when its key is set
@@ -57,10 +58,14 @@ CARTESIA_API_KEY = os.environ.get("CARTESIA_API_KEY", "")
 CARTESIA_BASE_URL = os.environ.get("CARTESIA_BASE_URL", "https://api.cartesia.ai")
 CARTESIA_VERSION = os.environ.get("CARTESIA_VERSION", "2025-04-16")
 CARTESIA_VOICE_ID = os.environ.get("CARTESIA_VOICE_ID", "")
-STT_PROVIDERS = os.environ.get("STT_PROVIDERS", "sarvam").split(",")
+STT_PROVIDERS = os.environ.get("STT_PROVIDERS", "sarvam,openai").split(",")
 LLM_PROVIDERS = os.environ.get("LLM_PROVIDERS", "sarvam,openai").split(",")
 VOICE_STAGE_TIMEOUT_S = _env_float("VOICE_STAGE_TIMEOUT_S", 8.0)
 VOICE_SIMULATOR_FALLBACK = os.environ.get("VOICE_SIMULATOR_FALLBACK", "1") == "1"
+# Live calls: stream caller audio to Sarvam's realtime STT socket and stream Bulbul audio back (lower latency than
+# REST per turn). Needs SARVAM_API_KEY; any stream failure falls back to energy VAD + the REST chains for the call.
+SARVAM_STREAMING = os.environ.get("SARVAM_STREAMING", "1") == "1"
+SARVAM_STREAM_CONNECT_TIMEOUT_S = _env_float("SARVAM_STREAM_CONNECT_TIMEOUT_S", 5.0)
 # Employee tier -> ordered TTS preference. Override with a JSON env of the same shape.
 TTS_TIER_PREFERENCE = _json.loads(os.environ.get("TTS_TIER_PREFERENCE", "null")) or {
     "standard": [{"provider": "sarvam", "model": "bulbul:v3"}, {"provider": "cartesia", "model": "sonic-3"}],

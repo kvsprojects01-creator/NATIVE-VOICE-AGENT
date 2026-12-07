@@ -64,10 +64,12 @@ Frontend: `cd ../frontend && npm run dev` (port 5173, proxies `/v1` incl. the We
 | `RUNNER_ENABLED` | `1` | `0` disables the background campaign/scheduled-call runner (e.g. a read-only API replica) |
 | `SIM_TIME_SCALE` | `0.05` | Real seconds per simulated call second (tests use 0.0005) |
 | `RUNNER_TICK_S` / `INSTANT_DELAY_S` | 1 / 5 | Runner tick; delay before an instant lead is called |
-| `SARVAM_API_KEY` | – | Enables Sarvam STT (Saaras), TTS (Bulbul) and chat LLM |
+| `SARVAM_API_KEY` | – | Enables Sarvam STT (Saaras v4), TTS (Bulbul v3) and chat LLM |
+| `SARVAM_LLM_MODEL` | `sarvam-105b-conversations` | `sarvam-105b*` go to `/v1/chat/completions`, any other model (e.g. `gemma4`) to `/v2/chat/completions` |
+| `SARVAM_STREAMING` | `1` | With a Sarvam key, live calls use the realtime STT and TTS WebSockets (batch REST on any stream failure). `0` = batch only |
 | `CARTESIA_API_KEY` (+ `CARTESIA_VOICE_ID`) | – | Enables Cartesia Sonic TTS |
-| `OPENAI_API_KEY` (+ `OPENAI_MODEL`) | – | Enables OpenAI as an LLM fallback |
-| `STT_PROVIDERS` / `LLM_PROVIDERS` / `TTS_TIER_PREFERENCE` | `sarvam` / `sarvam,openai` / see `app/config.py` | Failover order per stage |
+| `OPENAI_API_KEY` (+ `OPENAI_MODEL`, `OPENAI_STT_MODEL`) | – / `gpt-4o-mini` / `gpt-transcribe` | Enables OpenAI as the LLM and STT fallback |
+| `STT_PROVIDERS` / `LLM_PROVIDERS` / `TTS_TIER_PREFERENCE` | `sarvam,openai` / `sarvam,openai` / see `app/config.py` | Failover order per stage (a provider joins only when its key is set) |
 | `VOICE_STAGE_TIMEOUT_S` | 8 | Per-provider timeout before failing over |
 | `VOICE_SIMULATOR_FALLBACK` | `1` | Append the simulator as the last provider of every chain |
 | `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | `rzp_test_simulated` / – | With a secret set, top-up verify requires a valid Razorpay signature |
@@ -90,8 +92,10 @@ No secret has a hard-coded value; keys are read from the environment only.
 ## Real vs simulated
 
 **Real (when keyed / always):**
-- Sarvam (STT, TTS, LLM), Cartesia (TTS) and OpenAI (LLM) HTTP adapters behind a `FailoverChain` per stage
-  (exception or timeout → next provider; trace recorded per call turn).
+- Sarvam (STT, TTS, LLM), Cartesia (TTS) and OpenAI (LLM, STT) HTTP adapters behind a `FailoverChain` per stage
+  (exception, timeout or an empty answer → next provider; trace recorded per call turn), plus Sarvam's streaming
+  STT/TTS WebSockets on live calls. Request/response shapes checked against docs.sarvam.ai (Dec 2026) and tested
+  with mocked HTTP/WebSockets only — `scripts/live_check.py` is the manual check against the real API.
 - PostHog capture (when `POSTHOG_KEY` is set).
 - Razorpay signature verification on top-up verify and on the gateway webhook (when secrets are set);
   idempotent orders (`Idempotency-Key`) and exactly-once crediting.
@@ -104,7 +108,8 @@ No secret has a hard-coded value; keys are read from the environment only.
   switches outbound and inbound calls to Exotel (built against the docs, tested with mocked HTTP only; see below).
   Twilio/Plivo adapters are stubs.
 - Conversations without provider keys: scripted caller turns in 7 Indian languages, simulator LLM/TTS.
-  Even with keys, the caller side is simulated (no live audio) — only the agent's LLM/TTS turns hit real APIs.
+  Even with keys, simulated (non-Exotel) calls have a scripted caller (no live audio) — only the agent's LLM/TTS
+  turns hit real APIs. Live Exotel calls use real caller audio end to end.
 - Telecom KYC (PAN/GST/Aadhaar/DigiLocker), number inventory and purchase (instant approval).
 - Google Calendar connect and test bookings.
 - Call recordings (a generated tone per turn, served from a signed URL).
@@ -112,6 +117,48 @@ No secret has a hard-coded value; keys are read from the environment only.
 - Pipecat real-time pipeline: `app/providers/realtime_pipecat.py` is an outline, not wired in (live Exotel calls use
   the built-in bridge in `app/media_bridge.py` instead).
 - Razorpay order creation (orders are local ids; checkout is a demo modal).
+
+## Going live: keys, a test number, a tunnel
+
+Nothing below is needed for development or tests: without keys every stage is simulated. To take a real call:
+
+1. **Keys** — put them in the environment of the API process (never in git; `.env` is ignored):
+   ```bash
+   export SARVAM_API_KEY=sk_...            # dashboard.sarvam.ai → API keys; enables STT/TTS/LLM
+   export OPENAI_API_KEY=sk-...            # optional: LLM + STT fallback
+   export CARTESIA_API_KEY=... CARTESIA_VOICE_ID=...   # optional: premium-tier TTS
+   export VOICE_SIMULATOR_FALLBACK=0       # optional: fail the turn instead of speaking simulator silence
+   ```
+   Check the keys before wiring telephony (spends a few paise, prints per-stage latency, never runs in CI):
+   `.venv/bin/python scripts/live_check.py --language Hindi [--stream]`.
+2. **Exotel account + test number** — sign up at my.exotel.com, complete KYC, and ask Exotel to enable
+   **Voice Streaming / AgentStream** (Voicebot applet) on the account. The trial ExoPhone works as the test number;
+   trial accounts usually only dial numbers you have verified in the dashboard, so verify your own phone first.
+   Copy the API key/token and SID from *Settings → API* and the regional subdomain (`api.exotel.com` or
+   `api.in.exotel.com`):
+   ```bash
+   export TELEPHONY_PROVIDER=exotel EXOTEL_SID=... EXOTEL_API_KEY=... EXOTEL_API_TOKEN=...
+   export EXOTEL_SUBDOMAIN=api.in.exotel.com EXOTEL_CALLER_ID=0XXXXXXXXXX   # your ExoPhone
+   export EXOTEL_INBOUND_TOKEN=$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')
+   ```
+3. **Public URL (tunnel)** — Exotel must reach the status callbacks over HTTPS and the media socket over WSS:
+   ```bash
+   .venv/bin/uvicorn app.main:app --port 8000 &          # note the PID, kill it by PID when done
+   ngrok http 8000                                        # or: cloudflared tunnel --url http://localhost:8000
+   export PUBLIC_BASE_URL=https://<id>.ngrok-free.app     # restart uvicorn with this set
+   curl -s $PUBLIC_BASE_URL/health && curl -s -H "Authorization: Bearer <JWT>" $PUBLIC_BASE_URL/v1/telephony/status
+   ```
+   Free tunnel URLs change on every restart: update `PUBLIC_BASE_URL` and the Voicebot applet URL each time.
+   Exotel expects the socket to be accepted within ~10 s and caps one streaming session at ~60 min.
+4. **Exotel flow (App Bazaar)** — create a custom app: **Call Start → Voicebot applet → Hangup**. In the Voicebot
+   applet choose the *dynamic URL* option and enter
+   `https://<PUBLIC_BASE_URL host>/v1/telephony/exotel/voicebot?t=<EXOTEL_INBOUND_TOKEN>` (leave the sample rate at
+   8 kHz). Under *ExoPhones*, install this app on your number, then bind the number to an employee with
+   `scripts/bind_exophone.py` (below). Call the ExoPhone: the employee greets you.
+   For outbound through the same flow set `EXOTEL_APP_ID=<app id>`; without it outbound uses Connect Voice AI
+   (`StreamUrl`) and needs no flow at all.
+5. **Watch a call** — the call's `provider_trace` shows each turn's stage, provider (`sarvam-stream`, `sarvam`,
+   `openai`, `cartesia`, `simulator`), `latency_ms` and any failover; the transcript turns carry `first_audio_ms`.
 
 ## Real calls with Exotel
 
@@ -138,7 +185,12 @@ workspaces share one Exotel account): `.venv/bin/python scripts/bind_exophone.py
 carry base64 16-bit/8 kHz mono PCM (mu-law and 16/24 kHz also handled). An energy VAD finds caller utterances →
 STT → LLM → TTS (each a `FailoverChain`, traced per turn with `latency_ms` and `first_audio_ms`) → replies in
 200 ms frames (multiples of 320 bytes, ≥ 3.2 KB) followed by a `mark`. Caller speech while the bot's audio is
-still queued sends `clear` (barge-in). The socket closes at the call's credit/time limit or on an unexpected
+still queued sends `clear` (barge-in). With a Sarvam key and `SARVAM_STREAMING=1` the caller's audio goes to
+Sarvam's realtime STT socket instead (`wss://api.sarvam.ai/speech-to-text-realtime/ws`, saaras:v4, linear16,
+server VAD): `vad.speech_start` while the bot talks triggers the barge-in, `transcript.final` starts the turn; replies
+stream from Bulbul's TTS socket (`wss://api.sarvam.ai/text-to-speech/ws`, linear16 @ 8 kHz) as they are synthesised.
+A failed handshake, fatal stream error or broken socket switches that direction to the batch path for the rest of
+the call and is recorded as a `sarvam-stream` entry in the next trace's `failed` list. The socket closes at the call's credit/time limit or on an unexpected
 error (code 1011, error saved on the call), which ends the Exotel leg.
 
 **Security.** Exotel does not sign webhooks, so each per-call URL carries an HMAC token (403 without it), the

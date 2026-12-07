@@ -10,6 +10,12 @@ Turn taking: a simple energy VAD on the caller's audio finds utterances (VAD_* s
 through STT, the LLM and TTS (each a FailoverChain, so a provider error fails over and is traced); the reply is
 sent in Exotel-sized frames followed by a mark. Caller speech while the bot is still talking (audio queued at
 Exotel, i.e. a mark not yet echoed back, or a reply still being generated) cancels the reply and sends `clear`.
+
+Streaming (SARVAM_API_KEY + SARVAM_STREAMING): caller audio goes to Sarvam's realtime STT socket instead of the
+energy VAD; the server's `vad.speech_start` is the barge-in cue and `transcript.final` starts the turn. Replies are
+synthesized over Bulbul's TTS socket and forwarded as audio arrives. Any stream failure (handshake, fatal error,
+broken socket) switches that direction to the batch path for the rest of the call, and the failure is recorded in
+the next trace entry of that stage (`failed: [{provider: "sarvam-stream", ...}]`).
 """
 import asyncio
 import base64
@@ -25,11 +31,29 @@ from .catalog import VOICES_BY_ID
 from .db import SessionLocal
 from .models import Call, Employee, Workspace
 from .providers import audio
-from .providers.voice_ai import PHRASES, SUMMARY, VoiceEngine, get_voice_ai, render_placeholders
+from .providers.sarvam_stream import SarvamStreamingSTT, SarvamStreamingTTS
+from .providers.voice_ai import PHRASES, SUMMARY, VoiceEngine, get_voice_ai, render_placeholders, tts_preferences
 
 log = logging.getLogger("media_bridge")
 
 engine_factory = get_voice_ai  # tests swap in an engine with fake providers
+
+
+def stt_stream_factory(language: str, rate: int):
+    """Streaming STT for a live call, or None to use energy VAD + the batch STT chain."""
+    if not (config.SARVAM_API_KEY and config.SARVAM_STREAMING) or rate not in (8000, 16000):
+        return None
+    return SarvamStreamingSTT(config.SARVAM_API_KEY, language, rate)
+
+
+def tts_stream_factory(tier: str, voice: dict | None):
+    """Streaming TTS when Sarvam is the tier's first TTS choice (premium prefers Cartesia: batch chain)."""
+    if not (config.SARVAM_API_KEY and config.SARVAM_STREAMING):
+        return None
+    prefs = tts_preferences(tier or "standard", voice)
+    if not prefs or prefs[0]["provider"] != "sarvam":
+        return None
+    return SarvamStreamingTTS(config.SARVAM_API_KEY)
 live_sessions: dict[str, "MediaBridge"] = {}
 
 CLOSE_UNAUTHORIZED, CLOSE_MISMATCH, CLOSE_GONE = 4401, 4403, 4404
@@ -69,6 +93,13 @@ class MediaBridge:
         self._loud_ms = 0
         self._silence_ms = 0
         self._barged = False
+        # streaming (None = batch path)
+        self.stt_stream = None
+        self.tts_stream = None
+        self.tts_pref: dict = {}
+        self._stt_reader: asyncio.Task | None = None
+        self._stream_failures: dict[str, list] = {"stt": [], "tts": []}  # prepended to the next trace of that stage
+        self._speech_end_at: float | None = None
 
     # ---------------------------------------------------------------- setup
     def _load(self) -> dict | None:
@@ -97,6 +128,12 @@ class MediaBridge:
                          or PHRASES[self.lang]["greet"].format(**fmt))
         self.system = render_placeholders(emp["script"] or "", values)
         self.tts = self.engine.tts_factory(emp["tier"] or "standard", emp["voice"])
+        prefs = tts_preferences(emp["tier"] or "standard", emp["voice"])
+        self.tts_pref = prefs[0] if prefs else {}
+        try:
+            self.tts_stream = tts_stream_factory(emp["tier"] or "standard", emp["voice"])
+        except Exception as e:
+            self._stream_failed("tts", e)
         max_s = min(info["affordable_s"], config.EXOTEL_MAX_CALL_S)
         self.deadline = self.t0 + max(1, max_s)
 
@@ -160,7 +197,7 @@ class MediaBridge:
         if event == "start":
             return await self._on_start(m)
         if event == "media":
-            self._on_media(m)
+            await self._on_media(m)
         elif event == "mark":
             self.pending_marks.discard(str((m.get("mark") or {}).get("name")))
         elif event == "stop":
@@ -189,6 +226,7 @@ class MediaBridge:
             rate = 8000
         self.rate = rate if rate in (8000, 16000, 24000) else 8000
         await asyncio.to_thread(self._mark_in_progress)
+        await self._start_stt_stream()
         self._speak_soon(self.greeting, [])
         return True
 
@@ -203,13 +241,84 @@ class MediaBridge:
                 db.commit()
                 _emit_call(c)
 
+    # ---------------------------------------------------------------- streaming STT
+    def _stream_failed(self, stage: str, err: BaseException, started: float | None = None) -> None:
+        ms = round((time.monotonic() - started) * 1000) if started else 0
+        msg = f"{err.__class__.__name__}: {err}"[:300]
+        log.warning("call %s: %s stream unavailable, using batch: %s", self.call_id, stage, msg)
+        self._stream_failures[stage].append({"provider": "sarvam-stream", "error": msg, "latency_ms": ms})
+        if stage == "stt":
+            self.stt_stream = None
+        else:
+            self.tts_stream = None
+
+    def _with_failures(self, stage: str, tr: dict) -> dict:
+        pending = self._stream_failures[stage]
+        if not pending:
+            return tr
+        self._stream_failures[stage] = []
+        return {**tr, "failed": [*pending, *(tr.get("failed") or [])]}
+
+    async def _start_stt_stream(self) -> None:
+        t0 = time.monotonic()
+        try:
+            self.stt_stream = stt_stream_factory(self.lang, self.rate)
+            if self.stt_stream is None:
+                return
+            await asyncio.wait_for(self.stt_stream.start(), config.SARVAM_STREAM_CONNECT_TIMEOUT_S + 1)
+        except Exception as e:
+            self._stream_failed("stt", e, t0)
+            return
+        self._stt_reader = asyncio.ensure_future(self._read_stt_events(self.stt_stream))
+
+    async def _read_stt_events(self, stream) -> None:
+        try:
+            async for ev in stream.events():
+                if ev.kind == "speech_start":
+                    self._speech_end_at = None
+                    if self._bot_speaking():
+                        self._barge_in()
+                elif ev.kind == "speech_end":
+                    self._speech_end_at = time.monotonic()
+                elif ev.kind == "final":
+                    heard = (ev.text or "").strip()
+                    ms = round((time.monotonic() - self._speech_end_at) * 1000) if self._speech_end_at else 0
+                    self._speech_end_at = None
+                    if heard:
+                        tr = {"stage": "stt", "provider": stream.name, "latency_ms": ms, "failed": []}
+                        self._speak_soon(None, [], heard=(heard, tr))
+            raise RuntimeError("stt stream ended")
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:
+            if self.stt_stream is stream:
+                self._stream_failed("stt", e)
+                await self._close_stream(stream)
+
+    @staticmethod
+    async def _close_stream(stream) -> None:
+        try:
+            await asyncio.wait_for(stream.close(), 2)
+        except Exception:
+            pass
+
     # ---------------------------------------------------------------- caller audio + VAD
-    def _on_media(self, m: dict) -> None:
+    async def _on_media(self, m: dict) -> None:
         try:
             raw = base64.b64decode(str((m.get("media") or {}).get("payload") or ""), validate=True)
         except (binascii.Error, ValueError):
             return
         pcm = audio.ulaw_decode(raw) if self.ulaw else raw
+        if self.stt_stream is not None:
+            stream = self.stt_stream
+            try:
+                await stream.send(pcm)
+                return
+            except Exception as e:  # fall through to the energy VAD from this frame on
+                self._stream_failed("stt", e)
+                if self._stt_reader:
+                    self._stt_reader.cancel()
+                await self._close_stream(stream)
         data = self._carry + pcm
         step = self.rate * 2 * 20 // 1000  # 20 ms frames
         n = len(data) - len(data) % step
@@ -254,10 +363,11 @@ class MediaBridge:
         asyncio.ensure_future(self._send({"event": "clear", "stream_sid": self.stream_sid}))
 
     # ---------------------------------------------------------------- bot turns
-    def _speak_soon(self, text: str | None, stages: list, utterance: bytes | None = None) -> None:
+    def _speak_soon(self, text: str | None, stages: list, utterance: bytes | None = None,
+                    heard: tuple[str, dict] | None = None) -> None:
         if self.speak_task and not self.speak_task.done():
             self.speak_task.cancel()  # newer caller speech supersedes a reply still being generated
-        self.speak_task = asyncio.ensure_future(self._turn(text, stages, utterance))
+        self.speak_task = asyncio.ensure_future(self._turn(text, stages, utterance, heard))
         self.speak_task.add_done_callback(self._task_done)
 
     def _task_done(self, t: asyncio.Task) -> None:
@@ -283,31 +393,84 @@ class MediaBridge:
         self.transcript.append(entry)
         return entry
 
-    async def _turn(self, text: str | None, stages: list, utterance: bytes | None) -> None:
+    async def _turn(self, text: str | None, stages: list, utterance: bytes | None,
+                    heard: tuple[str, dict] | None = None) -> None:
         t_heard = time.monotonic()
-        if utterance is not None:
-            heard, tr = await self._stage(self.engine.stt, "transcribe", audio.pcm_to_wav(utterance, self.rate),
-                                          self.lang)
-            heard = (heard or "").strip()
-            if not heard:
+        if utterance is not None or heard is not None:
+            if heard is not None:
+                said, tr = heard
+            else:
+                said, tr = await self._stage(self.engine.stt, "transcribe", audio.pcm_to_wav(utterance, self.rate),
+                                             self.lang)
+                tr = self._with_failures("stt", tr)
+            said = (said or "").strip()
+            if not said:
                 return
-            self._add("user", heard, [tr])
+            self._add("user", said, [tr])
             history = [{"role": t["role"], "content": t["content"]} for t in self.transcript]
             text, tr = await self._stage(self.engine.llm, "chat", self.system, history, self.lang)
             stages = [tr]
+        frame = max(3200, self.rate * 2 // 5)  # 200 ms, a multiple of 320 bytes at 8/16/24 kHz
+        if self.tts_stream is not None and await self._speak_streamed(text, stages, frame, t_heard):
+            return
         speech, tr = await self._stage(self.tts, "synthesize", text, self.lang)
-        entry = self._add("assistant", text, [*stages, tr])
+        entry = self._add("assistant", text, [*stages, self._with_failures("tts", tr)])
         pcm, src_rate = audio.wav_to_pcm(speech, 8000)
         pcm = audio.resample(pcm, src_rate, self.rate)
-        frame = max(3200, self.rate * 2 // 5)  # 200 ms, a multiple of 320 bytes at 8/16/24 kHz
         first = True
         for chunk in audio.exotel_frames(pcm, frame, 320):
-            payload = audio.ulaw_encode(chunk) if self.ulaw else chunk
-            await self._send({"event": "media", "stream_sid": self.stream_sid,
-                              "media": {"payload": base64.b64encode(payload).decode()}})
+            await self._send_audio(chunk)
             if first:
                 entry["first_audio_ms"] = round((time.monotonic() - t_heard) * 1000)
                 first = False
+        await self._send_mark()
+
+    async def _speak_streamed(self, text: str, stages: list, frame: int, t_heard: float) -> bool:
+        """Streams the reply from the TTS socket. False (nothing sent) => the caller uses the batch chain."""
+        stream, t0 = self.tts_stream, time.monotonic()
+        src_rate = getattr(stream, "rate", 8000)
+        entry, buf = None, b""
+        chunks = stream.synthesize(text, self.lang, self.tts_pref)
+        try:
+            async for chunk in chunks:
+                if not chunk:
+                    continue
+                if entry is None:
+                    tr = {"stage": "tts", "provider": stream.name, "latency_ms": round((time.monotonic() - t0) * 1000),
+                          "failed": []}
+                    entry = self._add("assistant", text, [*stages, self._with_failures("tts", tr)])
+                buf += audio.resample(chunk, src_rate, self.rate) if src_rate != self.rate else chunk
+                while len(buf) >= frame:
+                    await self._send_audio(buf[:frame])
+                    buf = buf[frame:]
+                    entry.setdefault("first_audio_ms", round((time.monotonic() - t_heard) * 1000))
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:
+            self._stream_failed("tts", e, t0)
+            if entry is None:
+                return False  # nothing played yet: synthesize this reply through the batch chain
+            entry["error"] = "tts stream broke mid-reply"
+        finally:
+            try:
+                await chunks.aclose()  # closes the socket promptly, also when barge-in cancels the reply
+            except Exception:
+                pass
+        if entry is None:
+            self._stream_failed("tts", RuntimeError("stream produced no audio"), t0)
+            return False
+        for chunk in audio.exotel_frames(buf, frame, 320) if buf else ():
+            await self._send_audio(chunk)
+            entry.setdefault("first_audio_ms", round((time.monotonic() - t_heard) * 1000))
+        await self._send_mark()
+        return True
+
+    async def _send_audio(self, chunk: bytes) -> None:
+        payload = audio.ulaw_encode(chunk) if self.ulaw else chunk
+        await self._send({"event": "media", "stream_sid": self.stream_sid,
+                          "media": {"payload": base64.b64encode(payload).decode()}})
+
+    async def _send_mark(self) -> None:
         name = f"turn-{len(self.transcript) - 1}"
         self.pending_marks.add(name)
         await self._send({"event": "mark", "stream_sid": self.stream_sid, "mark": {"name": name}})
@@ -323,6 +486,11 @@ class MediaBridge:
     async def _finish(self, error: str | None) -> None:
         if self.speak_task and not self.speak_task.done():
             self.speak_task.cancel()
+        if self._stt_reader and not self._stt_reader.done():
+            self._stt_reader.cancel()
+        if self.stt_stream is not None:
+            stream, self.stt_stream = self.stt_stream, None
+            await self._close_stream(stream)
         if self._close_reason == "mismatch":
             live_sessions.pop(self.call_id, None)
             return

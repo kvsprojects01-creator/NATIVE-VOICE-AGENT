@@ -5,8 +5,12 @@ A provider joins a chain only when its API key is set; the simulator closes ever
 so with no keys the whole pipeline is simulated. Docs used (Dec 2026):
   Sarvam  https://docs.sarvam.ai/api-reference/speech-to-text/transcribe   POST /speech-to-text (multipart)
           https://docs.sarvam.ai/api-reference/text-to-speech/convert      POST /text-to-speech -> {audios:[b64]}
-          https://docs.sarvam.ai/api-reference/chat/chat-completions-v1    POST /v1/chat/completions
+          https://docs.sarvam.ai/api-reference/chat/chat-completions-v1    POST /v1/chat/completions (sarvam-105b*)
+          https://docs.sarvam.ai/api-reference/chat/chat-completions-v2    POST /v2/chat/completions (other models)
   Cartesia https://docs.cartesia.ai/api-reference/tts/bytes                POST /tts/bytes (X-API-Key, Cartesia-Version)
+  OpenAI   POST /v1/audio/transcriptions (STT fallback), POST /v1/chat/completions (LLM fallback)
+Streaming (WebSocket) Sarvam STT/TTS lives in sarvam_stream.py and is used by the live media bridge.
+Every HTTP request goes through `_client()`, so tests swap `_transport` for an httpx.MockTransport.
 """
 import base64
 import hashlib
@@ -25,6 +29,42 @@ import httpx
 from .. import config
 
 log = logging.getLogger("voice_ai")
+
+_transport: httpx.BaseTransport | None = None  # tests inject httpx.MockTransport; None = real network
+
+
+def _client() -> httpx.Client:
+    return httpx.Client(transport=_transport, timeout=config.VOICE_STAGE_TIMEOUT_S)
+
+
+def _post(url: str, **kw) -> httpx.Response:
+    with _client() as c:
+        r = c.post(url, **kw)
+    r.raise_for_status()
+    return r
+
+
+class EmptyReply(RuntimeError):
+    """A provider answered 200 with nothing usable; raised so the FailoverChain moves on."""
+
+
+# Bulbul v3 speakers (docs.sarvam.ai/api-reference/text-to-speech/convert, Dec 2026). Case-sensitive, lowercase.
+BULBUL_V3_SPEAKERS = frozenset(
+    "shubh aditya ritu priya neha rahul pooja rohan simran kavya amit dev ishita shreya ratan varun manan sumit "
+    "roopa kabir aayan ashutosh advait anand tanya tarun sunny mani gokul vijay shruti suhani mohit kavitha rehan "
+    "soham rupali".split())
+# bulbul:v4-flash personas are named <name>_<language>_<style>, e.g. simran_en_customer.
+_V4_PERSONA = re.compile(r"^[a-z]+_[a-z]+_[a-z_]+$")
+SARVAM_V1_CHAT_MODELS = frozenset({"sarvam-105b", "sarvam-105b-conversations"})  # others are served on /v2
+
+
+def valid_speaker(model: str, speaker: str | None) -> str | None:
+    """The speaker if the model has it, else None (Sarvam answers 400 for a speaker of another model)."""
+    if not speaker:
+        return None
+    if model.startswith("bulbul:v4"):
+        return speaker if _V4_PERSONA.match(speaker) else None
+    return speaker if speaker in BULBUL_V3_SPEAKERS else None
 
 OUTCOMES = ["interested", "callback", "not_interested"]
 LANG_CODES = {"Hindi": "hi-IN", "Telugu": "te-IN", "Tamil": "ta-IN", "Kannada": "kn-IN",
@@ -207,17 +247,15 @@ class SarvamSTT:
 
     def transcribe(self, audio, language, reference_text=""):
         validate_clip(audio)
-        r = httpx.post(f"{config.SARVAM_BASE_URL}/speech-to-text", headers={"api-subscription-key": self.key},
-                       files={"file": ("audio.wav", audio, "audio/wav")},
-                       data={"model": self.model, "language_code": LANG_CODES.get(language, "unknown"),
-                             "mode": "transcribe"},
-                       timeout=config.VOICE_STAGE_TIMEOUT_S)
-        r.raise_for_status()
+        r = _post(f"{config.SARVAM_BASE_URL}/speech-to-text", headers={"api-subscription-key": self.key},
+                  files={"file": ("audio.wav", audio, "audio/wav")},
+                  data={"model": self.model, "language_code": LANG_CODES.get(language, "unknown"),
+                        "mode": "transcribe"})
         return r.json()["transcript"]
 
 
 class SarvamTTS:
-    """Bulbul via POST /text-to-speech; returns the first base64 WAV."""
+    """Bulbul via POST /text-to-speech (WAV at 8 kHz, the telephony rate); returns the first base64 audio."""
     name = "sarvam"
 
     def __init__(self, key: str):
@@ -225,30 +263,47 @@ class SarvamTTS:
 
     def synthesize(self, text, language, voice=None):
         voice = voice or {}
-        body = {"text": text[:2500], "language_code": LANG_CODES.get(language, "en-IN"),
-                "model": voice.get("model", "bulbul:v3"), "speech_sample_rate": 8000}
-        if voice.get("speaker"):
-            body["speaker"] = voice["speaker"]
-        r = httpx.post(f"{config.SARVAM_BASE_URL}/text-to-speech", headers={"api-subscription-key": self.key},
-                       json=body, timeout=config.VOICE_STAGE_TIMEOUT_S)
-        r.raise_for_status()
-        return base64.b64decode(r.json()["audios"][0])
+        model = voice.get("model") or "bulbul:v3"
+        body = {"text": text[:2500], "language_code": LANG_CODES.get(language, "en-IN"), "model": model,
+                "speech_sample_rate": 8000, "output_audio_codec": "wav"}
+        speaker = valid_speaker(model, voice.get("speaker"))
+        if speaker:
+            body["speaker"] = speaker
+        elif voice.get("speaker"):
+            log.warning("dropping speaker %r: not a %s speaker (model default used)", voice["speaker"], model)
+        r = _post(f"{config.SARVAM_BASE_URL}/text-to-speech", headers={"api-subscription-key": self.key}, json=body)
+        audios = r.json().get("audios") or []
+        if not audios or not audios[0]:
+            raise EmptyReply("sarvam tts returned no audio")
+        return base64.b64decode(audios[0])
+
+
+def _reply_text(data: dict, provider: str) -> str:
+    try:
+        text = (data["choices"][0]["message"].get("content") or "").strip()
+    except (KeyError, IndexError, TypeError, AttributeError):
+        text = ""
+    if not text:
+        raise EmptyReply(f"{provider} returned an empty reply")
+    return text
 
 
 class SarvamLLM:
-    """Sarvam chat completions (OpenAI-shaped request/response)."""
+    """Sarvam chat completions (OpenAI-shaped). sarvam-105b(-conversations) are served on /v1, every other model
+    (gemma4, glm5.3, ...) on /v2. Reasoning is switched off on sarvam-105b (it is on by default there and would eat
+    the small max_tokens budget of a spoken reply); -conversations never reasons."""
     name = "sarvam"
 
     def __init__(self, key: str, model: str):
         self.key, self.model = key, model
 
     def chat(self, system, messages, language, hint=None):
-        r = httpx.post(f"{config.SARVAM_BASE_URL}/v1/chat/completions",
-                       headers={"api-subscription-key": self.key},
-                       json={"model": self.model, "max_tokens": 200, "messages": _llm_messages(system, messages, language)},
-                       timeout=config.VOICE_STAGE_TIMEOUT_S)
-        r.raise_for_status()
-        return r.json()["choices"][0]["message"]["content"].strip()
+        path = "/v1/chat/completions" if self.model in SARVAM_V1_CHAT_MODELS else "/v2/chat/completions"
+        body = {"model": self.model, "max_tokens": 200, "messages": _llm_messages(system, messages, language)}
+        if self.model == "sarvam-105b":
+            body["reasoning_effort"] = None
+        r = _post(f"{config.SARVAM_BASE_URL}{path}", headers={"api-subscription-key": self.key}, json=body)
+        return _reply_text(r.json(), "sarvam")
 
 
 class OpenAILLM:
@@ -258,11 +313,26 @@ class OpenAILLM:
         self.key, self.model = key, model
 
     def chat(self, system, messages, language, hint=None):
-        r = httpx.post("https://api.openai.com/v1/chat/completions", headers={"Authorization": f"Bearer {self.key}"},
-                       json={"model": self.model, "max_tokens": 200, "messages": _llm_messages(system, messages, language)},
-                       timeout=config.VOICE_STAGE_TIMEOUT_S)
-        r.raise_for_status()
-        return r.json()["choices"][0]["message"]["content"].strip()
+        r = _post("https://api.openai.com/v1/chat/completions", headers={"Authorization": f"Bearer {self.key}"},
+                  json={"model": self.model, "max_tokens": 200, "messages": _llm_messages(system, messages, language)})
+        return _reply_text(r.json(), "openai")
+
+
+class OpenAISTT:
+    """OpenAI transcription (POST /v1/audio/transcriptions, multipart) as the STT fallback."""
+    name = "openai"
+
+    def __init__(self, key: str, model: str):
+        self.key, self.model = key, model
+
+    def transcribe(self, audio, language, reference_text=""):
+        validate_clip(audio)
+        data = {"model": self.model}
+        if language in LANG_CODES:
+            data["language"] = LANG_CODES[language][:2]  # ISO-639-1
+        r = _post("https://api.openai.com/v1/audio/transcriptions", headers={"Authorization": f"Bearer {self.key}"},
+                  files={"file": ("audio.wav", audio, "audio/wav")}, data=data)
+        return r.json()["text"]
 
 
 class CartesiaTTS:
@@ -276,14 +346,14 @@ class CartesiaTTS:
         voice = voice or {}
         if not voice.get("voice_id"):
             raise ValueError("cartesia needs a voice_id (set CARTESIA_VOICE_ID or TTS_TIER_PREFERENCE)")
-        r = httpx.post(f"{config.CARTESIA_BASE_URL}/tts/bytes",
-                       headers={"X-API-Key": self.key, "Cartesia-Version": config.CARTESIA_VERSION},
-                       json={"model_id": voice.get("model", "sonic-3"), "transcript": text,
-                             "voice": {"mode": "id", "id": voice["voice_id"]},
-                             "language": LANG_CODES.get(language, "en-IN")[:2],
-                             "output_format": {"container": "wav", "encoding": "pcm_s16le", "sample_rate": 8000}},
-                       timeout=config.VOICE_STAGE_TIMEOUT_S)
-        r.raise_for_status()
+        r = _post(f"{config.CARTESIA_BASE_URL}/tts/bytes",
+                  headers={"X-API-Key": self.key, "Cartesia-Version": config.CARTESIA_VERSION},
+                  json={"model_id": voice.get("model", "sonic-3"), "transcript": text,
+                        "voice": {"mode": "id", "id": voice["voice_id"]},
+                        "language": LANG_CODES.get(language, "en-IN")[:2],
+                        "output_format": {"container": "wav", "encoding": "pcm_s16le", "sample_rate": 8000}})
+        if not r.content:
+            raise EmptyReply("cartesia returned no audio")
         return r.content
 
 
@@ -303,6 +373,7 @@ def _available() -> dict[str, dict[str, object]]:
         tts["cartesia"] = CartesiaTTS(config.CARTESIA_API_KEY)
     if config.OPENAI_API_KEY:
         llm["openai"] = OpenAILLM(config.OPENAI_API_KEY, config.OPENAI_MODEL)
+        stt["openai"] = OpenAISTT(config.OPENAI_API_KEY, config.OPENAI_STT_MODEL)
     return {"stt": stt, "llm": llm, "tts": tts}
 
 
