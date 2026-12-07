@@ -3,10 +3,10 @@ import asyncio
 import logging
 import time
 
-from sqlalchemy import or_
+from sqlalchemy import or_, text
 
 from . import config
-from .db import SessionLocal
+from .db import IS_POSTGRES, SessionLocal, engine
 from .events import hub
 from .live_calls import reconcile_stale
 from .models import Call, Campaign, Contact, Employee, ScheduledCall, Workspace, utcnow
@@ -103,25 +103,86 @@ def tick() -> list[tuple[str, str]]:
 
 
 RECONCILE_EVERY_S = 60.0
+RUNNER_LOCK_KEY = 0x76647275  # "vdru": Postgres advisory lock id for the scheduler
+
+
+class Leadership:
+    """Which worker runs the scheduler. With several API workers on Postgres, each would otherwise pick the same
+    due contacts and `recover()` would fail calls other workers are running. The leader holds a session-level
+    advisory lock on a dedicated connection; if its process dies the connection drops, the lock is released, and
+    another worker takes over on its next tick. SQLite deployments are single-process, so they always lead."""
+
+    def __init__(self, key: int = RUNNER_LOCK_KEY):
+        self.key, self.conn = key, None
+
+    def acquire(self) -> bool:
+        if not IS_POSTGRES:
+            return True
+        if self.conn is not None:
+            try:
+                self.conn.exec_driver_sql("SELECT 1")
+                self.conn.rollback()
+                return True
+            except Exception:  # connection lost: so is the lock
+                log.warning("runner lost its leader connection")
+                self.release()
+        try:
+            conn = engine.connect()
+        except Exception:
+            log.exception("runner could not connect to elect a leader")
+            return False
+        try:
+            got = conn.execute(text("SELECT pg_try_advisory_lock(:k)"), {"k": self.key}).scalar()
+            conn.rollback()  # session-level lock outlives the transaction; don't sit idle in one
+        except Exception:
+            conn.invalidate()
+            conn.close()
+            return False
+        if got:
+            self.conn = conn
+            return True
+        conn.close()
+        return False
+
+    def release(self) -> None:
+        conn, self.conn = self.conn, None
+        if conn is None:
+            return
+        try:  # discard the DB connection itself: a pooled connection would keep holding the lock
+            conn.invalidate()
+            conn.close()
+        except Exception:
+            pass
 
 
 async def run_forever() -> None:
     hub.loop = asyncio.get_running_loop()
-    recover()
+    leader, leading = Leadership(), False
     last_reconcile = 0.0
-    while True:
-        try:
-            for call_id, biz in tick():
-                spawn(call_id, biz)
-        except Exception:
-            log.exception("runner tick failed")
-        if telephony_name() == "exotel" and time.monotonic() - last_reconcile >= RECONCILE_EVERY_S:
-            last_reconcile = time.monotonic()
+    try:
+        while True:
+            if not leader.acquire():  # another worker schedules; check again next tick in case it died
+                leading = False
+                await asyncio.sleep(config.RUNNER_TICK_S)
+                continue
+            if not leading:  # just became the scheduler: release rows a dead process left mid-call
+                leading = True
+                log.info("this worker runs the scheduler")
+                recover()
             try:
-                await asyncio.to_thread(reconcile_stale)
+                for call_id, biz in tick():
+                    spawn(call_id, biz)
             except Exception:
-                log.exception("live call reconcile failed")
-        await asyncio.sleep(config.RUNNER_TICK_S)
+                log.exception("runner tick failed")
+            if telephony_name() == "exotel" and time.monotonic() - last_reconcile >= RECONCILE_EVERY_S:
+                last_reconcile = time.monotonic()
+                try:
+                    await asyncio.to_thread(reconcile_stale)
+                except Exception:
+                    log.exception("live call reconcile failed")
+            await asyncio.sleep(config.RUNNER_TICK_S)
+    finally:
+        leader.release()
 
 
 def start_now(call_id: str, business_name: str = "") -> None:

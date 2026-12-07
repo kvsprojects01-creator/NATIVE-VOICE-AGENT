@@ -7,7 +7,7 @@ Needs Node 22.6+ (`npm test` uses `node --experimental-strip-types`; CI uses Nod
 
 ```bash
 npm install
-npm run dev     # http://localhost:5173, proxies /v1 (incl. WebSocket) and /lead-intake to http://localhost:8000
+npm run dev     # http://localhost:5173, proxies /v1 (incl. WebSocket) and /lead-intake to http://localhost:8000 (VITE_API_TARGET overrides)
 npm run build   # tsc -b && vite build
 npm test        # node --test over src/**/*.test.ts: CSV/phone parser, api.ts ↔ ../backend/ROUTES.md contract, effect lint
 ```

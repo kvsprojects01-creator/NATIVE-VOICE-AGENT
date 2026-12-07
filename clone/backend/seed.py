@@ -6,7 +6,7 @@ import random
 import sys
 from datetime import timedelta
 
-from app.db import Base, SessionLocal, engine
+from app.db import SessionLocal, create_schema
 from app.models import (Call, Campaign, Contact, Employee, InboundMessage, Lead, Payment, PhoneNumber, User,
                         utcnow)
 from app.providers.voice_ai import SimLLM, SimSTT, SimTTS, FailoverChain, VoiceEngine
@@ -45,7 +45,7 @@ def _finish(db, engine_, call: Call, emp: Employee, biz: str, when) -> None:
 
 
 def seed() -> bool:
-    Base.metadata.create_all(engine)
+    create_schema()
     rnd = random.Random(42)
     eng = _sim_engine()
     with SessionLocal() as db:

@@ -1,6 +1,6 @@
 # VaaniDesk — backend
 
-FastAPI + SQLAlchemy 2 + SQLite. All API routes live under `/v1`; the public lead-intake URL is also served
+FastAPI + SQLAlchemy 2 on SQLite (default: dev, tests) or Postgres (`DATABASE_URL`). All API routes live under `/v1`; the public lead-intake URL is also served
 without the prefix at `/lead-intake/{slug}`. A background runner inside the API process paces campaigns and
 fires scheduled calls.
 
@@ -21,6 +21,40 @@ Demo login: `demo@example.com` / `demo1234` (workspace "Sunrise Realty": 2 emplo
 14 calls made, inbound calls and messages, one business number, ~₹960 credits).
 
 Frontend: `cd ../frontend && npm run dev` (port 5173, proxies `/v1` incl. the WebSocket and `/lead-intake` to 8000).
+
+## Postgres, Redis and multiple workers
+
+SQLite is the default and needs nothing. For production (or more than one worker) use Postgres and Redis:
+
+```bash
+export DATABASE_URL=postgresql://user:pass@host:5432/vaanidesk   # postgres:// works too; psycopg 3 driver
+export REDIS_URL=redis://host:6379/0
+.venv/bin/python seed.py                                           # optional demo data
+.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4 \
+    --proxy-headers --forwarded-allow-ips=<your proxy's IP>
+```
+
+- Tables are created at startup (`create_all`, no migrations); workers starting together on a fresh database are
+  serialised by a Postgres advisory lock. URL-encode special characters in the password.
+- What makes several workers safe:
+  - **Ledger**: every balance change locks the workspace row (`SELECT … FOR UPDATE`), so concurrent charges in
+    different workers are serialised and can't overdraw or lose updates (SQLite, being single-process, uses a
+    process lock instead).
+  - **Rate limits** (login throttle, lead-intake limiter): Redis sorted sets shared by all workers when `REDIS_URL`
+    is set; keys are SHA-256 hashes (no IP/email in Redis). Without Redis, or during a Redis outage, each worker
+    falls back to its own in-process window, so limits multiply by the worker count.
+  - **Scheduler**: only one worker runs the campaign/scheduled-call runner, elected by a Postgres advisory lock held
+    on a dedicated connection; if that worker dies, another takes over within a tick (`RUNNER_TICK_S`).
+  - **Realtime events**: published on a Redis channel and delivered by whichever worker holds the browser's
+    WebSocket. Without Redis, a browser only hears events from its own worker.
+- `--proxy-headers --forwarded-allow-ips=<proxy IP(s)>`: behind a reverse proxy, uvicorn otherwise sees the proxy's
+  address for every request, so the login throttle would lump all users together (and one attacker could lock any
+  email). Trust only your proxy's address (never `*` when the API port is reachable directly), and have the proxy
+  *overwrite* `X-Forwarded-For` with the client address rather than append to a client-supplied header (see
+  `../frontend/deploy/nginx.conf`).
+- Tests on Postgres + Redis (what the `backend-postgres` CI job runs; tables in that database are dropped first):
+  `TEST_DATABASE_URL=postgresql+psycopg://vd:vd@localhost/vd_test REDIS_URL=redis://localhost:6379/0 .venv/bin/python -m pytest -q`
+- Docker Compose (UI behind nginx + API ×2 + Postgres + Redis): see the repository README.
 
 ## API conventions
 
@@ -70,7 +104,9 @@ Frontend: `cd ../frontend && npm run dev` (port 5173, proxies `/v1` incl. the We
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `DATABASE_URL` | `sqlite:///<backend>/app.db` | SQLAlchemy URL |
+| `DATABASE_URL` | `sqlite:///<backend>/app.db` | SQLAlchemy URL; `postgres://…`/`postgresql://…` use psycopg 3 |
+| `REDIS_URL` | (unset) | Shared rate limits + realtime event fan-out for multiple workers; unset = in-process |
+| `TEST_DATABASE_URL` | (unset) | Tests only: run pytest against this database instead of a temp SQLite file |
 | `JWT_SECRET` | random, persisted to `.jwt_secret` (0600) | Token signing. **Set it in any shared deployment.** |
 | `ACCESS_TTL_S` / `REFRESH_TTL_S` | 3600 / 30 days | Token lifetimes (refresh TTL restarts on each rotation, capped by `SESSION_MAX_AGE_S`) |
 | `SESSION_MAX_AGE_S` | 30 days | Absolute session length from the original sign-in; refresh never extends it |
@@ -231,10 +267,15 @@ are read), and the REST hangup for a stream leg (we close the socket instead).
 
 ## Known limits
 
-- The ledger lock, the intake rate limiter and the login throttle are per process: run a single API worker with
-  SQLite. Behind a reverse proxy, start uvicorn with `--proxy-headers` so throttling sees client IPs.
+- Multiple workers need Postgres + Redis (see "Postgres, Redis and multiple workers"); with SQLite run one worker.
+  Behind a reverse proxy, start uvicorn with `--proxy-headers --forwarded-allow-ips=<proxy>` so throttling sees
+  client IPs.
+- On a scheduler hand-over, the new leader's `recover()` marks every simulated call still `queued/ringing/in_progress`
+  as interrupted, including any a *living* worker started via "call now" in the last seconds (no per-worker owner
+  column). Rare (leader death only) and visible (status `failed`, error `interrupted`).
 - Access tokens are not revocable (stateless, 1 h default); only refresh tokens are. A replayed refresh token
   signs out that session (theft detection), so clients must share one in-flight refresh (see `src/lib/auth.ts`).
-- Live Exotel calls keep per-process state (open media sessions, the inbound/finalise locks): run one API worker.
+- Live Exotel calls keep per-process state (open media sessions, the inbound/finalise locks): with
+  `TELEPHONY_PROVIDER=exotel`, run one API worker until those move to the database.
 - Outcome of a live call is a keyword heuristic over the caller's words (no extra LLM call); unclear → `not_interested`.
 - Outbound webhook deliveries are attempted once (status and last error are recorded per delivery, no retry queue).

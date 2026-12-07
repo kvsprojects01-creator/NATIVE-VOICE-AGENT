@@ -1,13 +1,10 @@
-import threading
-import time
-from collections import deque
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.orm import Session
 
-from .. import analytics, config
+from .. import analytics, config, limits
 from ..config import FREE_CREDITS
 from ..db import get_db
 from ..models import User, Workspace
@@ -126,42 +123,14 @@ def signup(body: SignupIn, request: Request, response: Response, db: Session = D
     return _new_session(db, user, request, response)
 
 
-# Login throttling: sliding window of failed attempts per (client IP, email).
-# shortcut: in-process memory, so limits are per worker and reset on restart; move to Redis for multi-worker.
+# Login throttling: failed attempts per (client IP, email) in a sliding window, shared by all workers via Redis
+# when REDIS_URL is set (see app/limits.py). Behind a proxy, run uvicorn with --proxy-headers so the IP is the client's.
 LOGIN_MAX_FAILURES, LOGIN_WINDOW_S = 5, 300.0
-_login_failures: dict[tuple[str, str], deque] = {}
-_login_lock = threading.Lock()
+_login_window = limits.window("login", LOGIN_MAX_FAILURES, LOGIN_WINDOW_S)
 
 
-def _login_key(request: Request, email: str) -> tuple[str, str]:
-    return (request.client.host if request.client else "unknown", email.strip().lower())
-
-
-def _login_blocked(key: tuple[str, str]) -> int:
-    """Seconds until the key may try again (0 = allowed)."""
-    now = time.monotonic()
-    with _login_lock:
-        if len(_login_failures) > 10_000:  # bound memory under credential-stuffing spam
-            for k in [k for k, q in _login_failures.items() if not q or now - q[-1] > LOGIN_WINDOW_S]:
-                del _login_failures[k]
-        q = _login_failures.get(key)
-        if not q:
-            return 0
-        while q and now - q[0] > LOGIN_WINDOW_S:
-            q.popleft()
-        if len(q) >= LOGIN_MAX_FAILURES:
-            return max(1, int(LOGIN_WINDOW_S - (now - q[0])) + 1)
-        return 0
-
-
-def _login_failed(key: tuple[str, str]) -> None:
-    with _login_lock:
-        _login_failures.setdefault(key, deque()).append(time.monotonic())
-
-
-def _login_ok(key: tuple[str, str]) -> None:
-    with _login_lock:
-        _login_failures.pop(key, None)
+def _login_key(request: Request, email: str) -> str:
+    return f"{request.client.host if request.client else 'unknown'}|{email.strip().lower()}"
 
 
 @router.post("/auth/login")
@@ -169,15 +138,15 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
     if _is_web(request):  # login CSRF: a foreign page must not sign the browser into another account
         _check_csrf(request)
     key = _login_key(request, body.email)
-    wait = _login_blocked(key)
+    wait = _login_window.blocked(key)
     if wait:
         raise HTTPException(429, "Too many failed sign-in attempts. Try again in a few minutes.",
                             headers={"Retry-After": str(wait)})
     user = db.query(User).filter_by(email=body.email.lower()).first()
     if not user or not verify_password(body.password, user.password_hash):
-        _login_failed(key)
+        _login_window.add(key)
         raise HTTPException(401, "Invalid email or password")
-    _login_ok(key)
+    _login_window.clear(key)
     analytics.capture(user.id, "logged_in")
     return _new_session(db, user, request, response)
 

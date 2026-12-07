@@ -21,7 +21,15 @@ def _jwt_secret() -> str:
     return path.read_text().strip()
 
 
-DATABASE_URL = os.environ.get("DATABASE_URL", f"sqlite:///{BASE_DIR / 'app.db'}")
+def _database_url(raw: str) -> str:
+    """postgres:// and postgresql:// (as hosting providers hand them out) use the psycopg 3 driver."""
+    for prefix in ("postgres://", "postgresql://"):
+        if raw.startswith(prefix):
+            return "postgresql+psycopg://" + raw[len(prefix):]
+    return raw
+
+
+DATABASE_URL = _database_url(os.environ.get("DATABASE_URL", f"sqlite:///{BASE_DIR / 'app.db'}"))
 JWT_SECRET = _jwt_secret()
 ACCESS_TTL_S = int(os.environ.get("ACCESS_TTL_S", 3600))
 REFRESH_TTL_S = int(os.environ.get("REFRESH_TTL_S", 30 * 86400))
@@ -44,6 +52,9 @@ def parse_origins(raw: str) -> list[str]:
 
 
 CORS_ORIGINS = parse_origins(os.environ.get("CORS_ORIGINS", "http://localhost:5173"))
+
+# Shared state for multi-worker deployments: rate limits / login throttle in Redis when set (else per process).
+REDIS_URL = os.environ.get("REDIS_URL", "")
 
 # ---- browser sessions (T13): refresh token in an HttpOnly cookie, access token in the page's memory only.
 REFRESH_COOKIE = "vd_refresh"

@@ -241,3 +241,45 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
   `/leads` signed in, old keys gone, cookie set. `ROUTES.md` regenerated: identical (no path changes).
   (Sandbox needed `playwright install chromium-headless-shell` + `apt-get install libatk1.0-0 libxcomposite1
   libxdamage1 libatspi2.0-0` again.) Servers killed by PID.
+- CI: draft PR #13, run [47814161331](https://github.com/kvsprojects01-creator/NATIVE-VOICE-AGENT/actions/runs/47814161331)
+  on head a98a184 → ✅ success (backend pytest + frontend tsc/build/test); no fix needed.
+
+### T14 (backend) — Postgres-ready, multi-worker safe — 2026-12-07 IST
+- Branch `agent/backend/T14` from `agent/backend/T13` (a98a184; stacked on draft PR #13).
+- First run on Postgres 17 (local, `TEST_DATABASE_URL`): 144/144 passed, because the SQLite-only `json_extract`
+  paths had no tests. TDD from there (each red first on Postgres or by mutation):
+  - `tests/test_portability.py`: captured-field filters on calls/leads (strings, ints vs floats, booleans, several
+    keys, a quote in the key), bare-key presence, breakdown by `captured.<key>` → 9 failed on Postgres
+    (`function json_extract(json, …) does not exist`). Fix: `db.json_field` / `json_field_eq` → `json_extract` on
+    SQLite, `CAST(col AS JSONB) -> :key` compared with a JSONB literal on Postgres (keys bound, types preserved).
+  - Ledger: 12 concurrent 700-paise debits on ₹50 → exactly 7 succeed and the balances form one serial history; 6
+    concurrent replays of one `ref_id` move money once. `_apply` now locks the workspace row (`FOR UPDATE`,
+    `populate_existing`) before the idempotency check; the process lock stays for SQLite only. Mutation: without
+    `FOR UPDATE` on Postgres all 12 succeed (overdraw).
+  - Scheduler: `runner.Leadership` (Postgres session advisory lock on a dedicated connection; invalidated on release
+    so the pool can't keep it); only the leader runs `recover()` + ticks, others re-check every tick. Test: exclusive,
+    released → taken over, leader connection dropped → taken over; always leader on SQLite.
+  - `db.create_schema()`: `create_all` under `pg_advisory_xact_lock` (main, seed, bind_exophone). Test: 6 threads on
+    a fresh database; without the lock 3/3 runs failed with `UniqueViolation` on `pg_type`.
+  - `app/limits.py` + `tests/test_limits.py` (11, memory and fakeredis): sliding window (`hit`/`blocked`/`add`/
+    `clear`), atomic MULTI in Redis with rejected hits taken back out, hashed keys with TTL, shared across "workers",
+    in-process fallback on Redis errors, bounded memory. Login throttle and lead-intake limiter use it.
+  - `app/events.py` + `tests/test_events_bus.py`: with `REDIS_URL` events go over Redis pub/sub (one subscriber thread
+    per worker, reconnect with backoff); without it, or when publish fails, in-process as before.
+  - `config.DATABASE_URL`: `postgres://`/`postgresql://` → psycopg 3; Postgres engine uses `pool_pre_ping`.
+  - `conftest.py`: `TEST_DATABASE_URL` runs the suite on that database (tables dropped first).
+- CI: new `backend-postgres` job (Postgres 17 + Redis 7 service containers, `TEST_DATABASE_URL` + `REDIS_URL`).
+  requirements: `psycopg[binary]`, `redis`, `fakeredis`.
+- Deploy: `docker-compose.yml` (postgres, redis, api ×2 workers, frontend), `clone/backend/Dockerfile` (non-root,
+  `--proxy-headers --forwarded-allow-ips=$FORWARDED_ALLOW_IPS`), `clone/frontend/Dockerfile` + `deploy/nginx.conf`
+  (SPA + same-origin proxy for `/v1`, WebSockets, `/lead-intake`; overwrites `X-Forwarded-For`), `.dockerignore`s.
+  `vite.config.ts` reads `VITE_API_TARGET`. README: "Postgres, Redis and multiple workers" + "Docker Compose".
+- Results: `pytest -q` → **171 passed** ×3 on SQLite and ×3 on Postgres 17 + Redis 7 (real Redis: hashed
+  `vd:limit:*` keys seen). `tsc -b` ✅ · build ✅ · `npm test` 21/21.
+  End-to-end on a fresh Postgres DB with Redis and `uvicorn --workers 2`: seed (re-run no-op), exactly 1 scheduler
+  advisory lock in `pg_locks`, 6 wrong logins spread over both workers → 5×401 then 429; 6 WebSockets × 4 lead
+  updates → `[4,4,4,4,4,4]` with Redis vs `[0,4,0,4,0,4]` without; `scripts_acceptance.py` **8/8** via Vite and
+  **8/8** via the bundled nginx config on :8080 (`nginx -t` ok; uvicorn logged the forwarded client address),
+  0 console errors, 0 API ≥400. Docker itself is not available in this sandbox: the Dockerfiles and compose file
+  are YAML/syntax-checked and their nginx config was run for real, but `docker compose up` is unverified.
+  All servers (uvicorn, vite, nginx) killed by PID. `ROUTES.md` regenerated: identical.

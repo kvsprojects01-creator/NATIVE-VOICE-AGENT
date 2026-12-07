@@ -12,7 +12,7 @@ from fastapi.responses import Response
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Query as SAQuery
 
-from ..db import get_db
+from ..db import get_db, json_field_eq
 from ..models import Call, Employee, Lead, ScheduledCall, utcnow
 from ..security import Ctx, current, decode_token
 from ..services import calls_out
@@ -82,7 +82,7 @@ def filtered(ctx: Ctx, *, employee_id=None, employee_ids=None, campaign_id=None,
         if not isinstance(want, dict):
             raise HTTPException(422, "captured must be a JSON object")
         for k, v in want.items():
-            qy = qy.filter(func.json_extract(Call.captured, f'$."{k.replace(chr(34), "")}"') == v)
+            qy = qy.filter(json_field_eq(Call.captured, k, v))
     return qy
 
 

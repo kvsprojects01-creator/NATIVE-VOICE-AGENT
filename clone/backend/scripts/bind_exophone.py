@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.db import Base, SessionLocal, engine  # noqa: E402
+from app.db import SessionLocal, create_schema  # noqa: E402
 from app.models import Employee, PhoneNumber, Workspace  # noqa: E402
 from app.util import normalize_phone  # noqa: E402
 
@@ -59,5 +59,5 @@ if __name__ == "__main__":
     ap.add_argument("--label", default="")
     ap.add_argument("--no-verify", action="store_true")
     a = ap.parse_args()
-    Base.metadata.create_all(engine)
+    create_schema()
     print(bind(a.workspace, a.number, a.employee, verify=not a.no_verify, label=a.label))

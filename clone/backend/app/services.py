@@ -1,5 +1,6 @@
 """Domain logic shared by routers and the background runner: ledger, serializers, call execution."""
 import asyncio
+import contextlib
 import hashlib
 import hmac
 import json
@@ -16,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from . import config
 from .catalog import VOICES_BY_ID
-from .db import SessionLocal
+from .db import IS_POSTGRES, SessionLocal
 from .events import hub
 from .models import (Call, Campaign, Contact, Delivery, Employee, InboundMessage, Lead, PhoneNumber,
                      ScheduledCall, Transaction, Workspace, utcnow)
@@ -29,22 +30,27 @@ log = logging.getLogger("services")
 IST = ZoneInfo("Asia/Kolkata")
 
 # ---------------------------------------------------------------- ledger
-# shortcut: process-wide lock serialises balance changes; fine for single-process SQLite,
-# move to SELECT ... FOR UPDATE when running several workers on Postgres.
+# Balance changes are serialised per workspace by a row lock (SELECT ... FOR UPDATE) on Postgres, which holds across
+# workers. SQLite ignores FOR UPDATE, so there (single process) a process-wide lock does the serialising.
 _ledger_lock = threading.Lock()
+
+
+def _ledger_guard():
+    return contextlib.nullcontext() if IS_POSTGRES else _ledger_lock
 
 
 def _apply(db: Session, ws_id: str, delta: int, kind: str, desc: str, *, cap: bool = False,
            ref_id=None, employee_id=None, minutes: float = 0) -> int:
     """Apply a signed paise delta. Debits raise 402 when short unless cap=True (then charge what is left).
     Returns the amount actually applied."""
-    with _ledger_lock:
+    with _ledger_guard():
+        # Lock first, then check for a replay: a concurrent replay waits here and then sees the committed row.
+        # The lock lasts until this transaction ends (the commit below, or the caller's session on 402/replay).
+        ws = db.query(Workspace).filter_by(id=ws_id).with_for_update().populate_existing().one()
         if ref_id is not None:  # idempotent replay: the money for this (kind, ref) already moved
             prior = db.query(Transaction).filter_by(workspace_id=ws_id, kind=kind, ref_id=ref_id).first()
             if prior:
                 return prior.amount_paise
-        ws = db.get(Workspace, ws_id)
-        db.refresh(ws)
         if delta < 0 and ws.balance_paise + delta < 0:
             if not cap:
                 raise HTTPException(402, "Insufficient credits")
