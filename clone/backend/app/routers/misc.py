@@ -16,7 +16,7 @@ from ..catalog import VOICES_BY_ID
 from ..db import SessionLocal, get_db
 from ..events import hub
 from ..models import ApiKey, Call, Employee, InboundMessage, Lead, ScheduledCall, WebhookEvent, utcnow
-from ..security import Ctx, current, ctx_for_token, hash_api_key
+from ..security import Ctx, current, ctx_for_token, hash_api_key, require_user_session
 from ..services import calls_out, intake_lead
 from ..util import iso, owned, row
 from .employees import map_payload
@@ -33,11 +33,8 @@ def voices(ctx: Ctx = Depends(current)):
 
 
 # ---------------------------------------------------------------- API keys
-def user_session(request: Request, ctx: Ctx = Depends(current)) -> Ctx:
-    """Key management needs a signed-in user: an API key must not be able to mint or revoke keys."""
-    if request.headers.get("authorization", "")[7:].strip().startswith("opk_"):
-        raise HTTPException(403, "API keys cannot manage API keys")
-    return ctx
+# Key management needs a signed-in user: an API key must not be able to mint or revoke keys.
+user_session = require_user_session("manage API keys")
 
 
 class ApiKeyIn(BaseModel):

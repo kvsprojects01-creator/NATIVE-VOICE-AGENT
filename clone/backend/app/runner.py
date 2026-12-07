@@ -1,13 +1,16 @@
 """Background worker: paces campaigns (calling hours, concurrency, retries) and fires due scheduled calls."""
 import asyncio
 import logging
+import time
 
 from sqlalchemy import or_
 
 from . import config
 from .db import SessionLocal
 from .events import hub
+from .live_calls import reconcile_stale
 from .models import Call, Campaign, Contact, Employee, ScheduledCall, Workspace, utcnow
+from .providers.telephony import telephony_name
 from .services import create_call, run_call, within_calling_hours
 from .util import aware
 
@@ -22,9 +25,12 @@ def spawn(call_id: str, business_name: str = "") -> None:
 
 
 def recover() -> None:
-    """After a restart nothing is in flight: release rows a dead process left mid-call."""
+    """After a restart nothing simulated is in flight: release rows a dead process left mid-call. Live provider
+    calls (Exotel) are left alone: the provider still reports their end by webhook, and live_calls.reconcile_stale
+    asks its API about any whose webhook never comes."""
     with SessionLocal() as db:
-        db.query(Call).filter(Call.status.in_(["queued", "ringing", "in_progress"])).update(
+        live = (Call.provider == "exotel") & (Call.is_web_call.is_(False)) & Call.provider_call_id.isnot(None)
+        db.query(Call).filter(Call.status.in_(["queued", "ringing", "in_progress"]), ~live).update(
             {"status": "failed", "error": "interrupted"}, synchronize_session=False)
         db.query(Contact).filter_by(status="calling").update({"status": "pending"}, synchronize_session=False)
         db.query(ScheduledCall).filter_by(status="calling").update({"status": "pending"}, synchronize_session=False)
@@ -96,15 +102,25 @@ def tick() -> list[tuple[str, str]]:
     return start
 
 
+RECONCILE_EVERY_S = 60.0
+
+
 async def run_forever() -> None:
     hub.loop = asyncio.get_running_loop()
     recover()
+    last_reconcile = 0.0
     while True:
         try:
             for call_id, biz in tick():
                 spawn(call_id, biz)
         except Exception:
             log.exception("runner tick failed")
+        if telephony_name() == "exotel" and time.monotonic() - last_reconcile >= RECONCILE_EVERY_S:
+            last_reconcile = time.monotonic()
+            try:
+                await asyncio.to_thread(reconcile_stale)
+            except Exception:
+                log.exception("live call reconcile failed")
         await asyncio.sleep(config.RUNNER_TICK_S)
 
 

@@ -10,7 +10,7 @@ _tmp = tempfile.mkdtemp(prefix="vaanidesk-test-")
 os.environ.update({
     "DATABASE_URL": f"sqlite:///{_tmp}/test.db", "JWT_SECRET": "test-secret-" + uuid.uuid4().hex,
     "SIM_TIME_SCALE": "0.0005", "RUNNER_TICK_S": "0.05", "INSTANT_DELAY_S": "3600", "RUNNER_ENABLED": "1",
-    "VOICE_STAGE_TIMEOUT_S": "2",
+    "VOICE_STAGE_TIMEOUT_S": "2", "COOKIE_SECURE": "0",
 })
 for k in ("SARVAM_API_KEY", "CARTESIA_API_KEY", "OPENAI_API_KEY", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET",
           "POSTHOG_KEY"):

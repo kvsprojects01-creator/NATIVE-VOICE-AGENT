@@ -7,7 +7,8 @@ export type Tier = 'standard' | 'premium'
 export interface User { id: string; email: string; name?: string }
 export interface Workspace { id: string; name: string; credits_balance: number; plan?: string; business_name?: string }
 export interface Me { user: User; workspace: Workspace }
-export interface AuthResponse { access_token: string; refresh_token: string; user: User }
+/** The browser gets the refresh token as an HttpOnly cookie only; `refresh_token` is for API clients. */
+export interface AuthResponse { access_token: string; refresh_token?: string; user: User }
 
 export interface Voice {
   id: string; native_language?: string; name: string; gender?: string; provider?: string; tier?: Tier

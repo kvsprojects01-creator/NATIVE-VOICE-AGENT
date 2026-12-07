@@ -14,7 +14,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from . import config, runner
 from .db import Base, engine
 from .events import hub
-from .routers import auth, billing, calls, campaigns, employees, leads, misc, numbers
+from .routers import auth, billing, calls, campaigns, employees, leads, misc, numbers, telephony
 
 log = logging.getLogger("app")
 CODES = {400: "bad_request", 401: "unauthorized", 402: "insufficient_credits", 403: "forbidden", 404: "not_found",
@@ -97,7 +97,7 @@ async def unhandled(request: Request, exc: Exception):
 
 
 for r in (auth.router, employees.router, campaigns.router, calls.router, leads.router, numbers.router,
-          billing.router, misc.router, misc.public):
+          billing.router, misc.router, telephony.router, misc.public):
     app.include_router(r, prefix="/v1")
 app.include_router(misc.public)  # documented public intake URL: /lead-intake/{slug}
 
