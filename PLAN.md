@@ -283,3 +283,6 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
   0 console errors, 0 API ≥400. Docker itself is not available in this sandbox: the Dockerfiles and compose file
   are YAML/syntax-checked and their nginx config was run for real, but `docker compose up` is unverified.
   All servers (uvicorn, vite, nginx) killed by PID. `ROUTES.md` regenerated: identical.
+- CI: draft PR #14, run [47817080289](https://github.com/kvsprojects01-creator/NATIVE-VOICE-AGENT/actions/runs/47817080289)
+  on head aea079c → ✅ success for all three jobs: backend pytest (SQLite), **backend pytest on Postgres 17 +
+  Redis 7 service containers** (new), frontend tsc/build/test. No fix needed.
