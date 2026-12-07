@@ -22,6 +22,7 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
 | T9 | backend | Refresh-token rotation + revocation (deferred in REVIEW.md): server-side `refresh_tokens` table, rotate on refresh, family revoke on reuse, logout + logout-all; frontend stores rotated token with a single in-flight refresh | pytest ×3 green, `tsc -b`/build/`npm test` green, acceptance 8/8, draft PR |
 | T10 | backend | Exotel telephony provider: `ExotelTelephony` (env-only config, `TELEPHONY_PROVIDER=exotel`, simulator stays default), outbound placement, signed StatusCallback webhook with CallSid dedupe and status mapping, inbound Voicebot resolver routing to the employee bound to the ExoPhone, bidirectional media WebSocket bridged into STT→LLM→TTS with barge-in/clear, retries only for idempotent calls, clean ends on provider errors | pytest ×3 green with mocked Exotel HTTP + fake WS frames, ROUTES.md regenerated, draft PR stacked on #9 |
 | T11 | backend | Sarvam live readiness: verify STT/TTS/LLM request+response shapes against current docs and fix mismatches; streaming STT/TTS clients wired into the media bridge with batch fallback; FailoverChain per stage with per-turn latency; `scripts/live_check.py` (manual, opt-in); README for keys, Exotel test number, tunnel and Exotel flow setup | pytest ×3 green with mocked HTTP/WS, draft PR stacked on T10 |
+| T12 | backend | Restrict `POST /v1/auth/logout-all` to real user logins (JWT access token): workspace API keys (`opk_…`) get 403 with a clear error and revoke nothing | pytest ×3 green, draft PR stacked on #11 |
 
 ## Status log
 (updated per task)
@@ -188,3 +189,21 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
 - Unverified without real keys: live latency, Sarvam's actual handshake/close behaviour and chunk sizes, whether
   8 kHz realtime STT accuracy is acceptable on phone audio, OpenAI fallback quality for Indian languages, and the
   Exotel items listed under T10.
+- CI: draft PR #11, run [47803780612](https://github.com/kvsprojects01-creator/NATIVE-VOICE-AGENT/actions/runs/47803780612)
+  on head 6094f7f → ✅ success (backend pytest + frontend tsc/build/test); no fix needed.
+
+### T12 (backend) — logout-all for user logins only — 2026-12-07 IST
+- Branch `agent/backend/T12` from `origin/agent/backend/T11` (6094f7f; stacked on draft PR #11).
+- Problem: `POST /v1/auth/logout-all` used the generic `current` dependency, which also accepts a workspace API key,
+  so any integration holding an `opk_…` key could sign the owner out of every device.
+- TDD: `test_logout_all_rejects_workspace_api_keys_and_revokes_nothing` (in `tests/test_refresh_tokens.py`) written
+  first; it failed with `200 == 403` (the API key revoked both sessions). Then implemented:
+  - `Ctx.via` (`"jwt"` | `"api_key"`) set by `ctx_for_token`, so the auth path is recorded once instead of re-parsing
+    the header.
+  - `security.require_user_session(action)`: dependency factory that 403s (`forbidden` envelope, "Workspace API keys
+    cannot <action>. Sign in as a user and call this with your access token.") unless the caller used a user access
+    token. `/auth/logout-all` uses it ("sign users out"); the API-key routes' existing inline `opk_` header check in
+    `routers/misc.py` now uses the same dependency ("manage API keys"), status unchanged (403).
+  - API-key call → 403 and both sessions still refresh; JWT call → `{"revoked": 2}` as before.
+- `ROUTES.md` regenerated with `scripts/dump_routes.py`: identical (no route added/removed).
+- `.venv/bin/python -m pytest -q` → **121 passed** ×3.
