@@ -31,12 +31,23 @@ def shot(pg, name, full=True):
 
 
 def api(pg, method, path, body=None):
-    """Call the API from the page with the signed-in user's token (same origin, through the vite proxy)."""
+    """Call the API from the page as the signed-in user (same origin, through the vite proxy). The access token is
+    only in the app's memory (T13), so mint one from the HttpOnly refresh cookie, under the app's own refresh lock."""
     return pg.evaluate("""async ([m, p, b]) => {
+        const tok = await navigator.locks.request('vd-token-refresh', async () => {
+            const r = await fetch('/v1/auth/refresh', { method: 'POST', credentials: 'include', headers: { 'X-VD-Client': 'web' } })
+            return r.ok ? (await r.json()).access_token : ''
+        })
         const r = await fetch('/v1' + p, { method: m, headers: { 'Content-Type': 'application/json',
-            Authorization: 'Bearer ' + localStorage.getItem('vd_access_token') }, body: b ? JSON.stringify(b) : undefined })
+            Authorization: 'Bearer ' + tok }, body: b ? JSON.stringify(b) : undefined })
         return { status: r.status, body: r.status === 204 ? null : await r.json() }
     }""", [method, path, body])
+
+
+def stored_tokens(pg):
+    """Anything token-like left in web storage (must be none after T13)."""
+    return pg.evaluate("""() => Object.keys(localStorage).concat(Object.keys(sessionStorage))
+        .filter((k) => /token/i.test(k) && k !== 'vd_refresh_lock')""")
 
 
 def step(name):
@@ -77,18 +88,29 @@ with sync_playwright() as p:
         shot(pg, "01-signup-home")
         return {"email": email, "welcome_credits": state["start_balance"]}
 
-    @step("logout + login via UI")
+    @step("logout + login via UI, session restored on reload")
     def _():
-        tok = pg.evaluate("localStorage.getItem('vd_access_token')")
-        pg.evaluate("localStorage.clear()")
-        pg.goto(BASE + "/login")
+        cookie = next(c for c in ctx.cookies() if c["name"] == "vd_refresh")
+        assert cookie["httpOnly"] and cookie["sameSite"] == "Strict" and cookie["path"] == "/v1/auth", cookie
+        assert stored_tokens(pg) == [], stored_tokens(pg)
+        pg.reload()  # access token is in memory only: a reload must restore it from the cookie
+        pg.wait_for_load_state("networkidle")
+        assert "/login" not in pg.url, pg.url
+        pg.get_by_role("button", name="Sign out").first.click()
+        pg.wait_for_url(lambda u: "/login" in u, timeout=15000)
+        assert not any(c["name"] == "vd_refresh" for c in ctx.cookies()), "logout must clear the cookie"
+        pg.reload()
+        pg.wait_for_load_state("networkidle")
+        assert "/login" in pg.url, "a signed-out reload must stay signed out"
         pg.get_by_label("Email").fill(email)
         pg.get_by_label("Password").fill("accept-pass-123")
         pg.get_by_role("button", name="Sign in").click()
         pg.wait_for_url(lambda u: "/login" not in u, timeout=15000)
-        new = pg.evaluate("localStorage.getItem('vd_access_token')")
-        assert new and new != tok
-        return "signed in again"
+        assert stored_tokens(pg) == [], stored_tokens(pg)
+        pg.goto(BASE + "/campaigns")  # full page load on a deep link: restored, not bounced to /login
+        pg.wait_for_load_state("networkidle")
+        assert "/campaigns" in pg.url, pg.url
+        return "signed out (cookie cleared), signed in again, reload + deep link restored from the cookie"
 
     @step("hire an employee via UI")
     def _():

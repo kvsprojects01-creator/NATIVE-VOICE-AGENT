@@ -22,8 +22,10 @@ npm run build && npm test
 
 Details: [`clone/backend/README.md`](clone/backend/README.md) (API conventions, env vars, real vs simulated),
 [`clone/frontend/README.md`](clone/frontend/README.md). Plan and status: [`PLAN.md`](PLAN.md). Review findings:
-[`REVIEW.md`](REVIEW.md). Auth: rotating refresh tokens with reuse detection, `/v1/auth/logout` and
-`/v1/auth/logout-all` (see the backend README). Code map: `graphify-out/GRAPH_REPORT.md` (open `graphify-out/graph.html`).
+[`REVIEW.md`](REVIEW.md). Auth: refresh token in an HttpOnly `SameSite=Strict` cookie (access token in memory
+only), CSRF-checked cookie refresh/logout, rotating refresh tokens with reuse detection, a 30-day absolute session cap,
+`/v1/auth/logout` and `/v1/auth/logout-all` (see the backend README). Plain-http dev on a host other than
+`localhost` needs `COOKIE_SECURE=0`. Code map: `graphify-out/GRAPH_REPORT.md` (open `graphify-out/graph.html`).
 
 ## CI
 

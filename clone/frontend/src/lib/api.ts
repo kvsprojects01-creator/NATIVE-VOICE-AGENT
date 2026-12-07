@@ -1,11 +1,13 @@
 import { createApi, fetchBaseQuery, type BaseQueryFn, type FetchArgs, type FetchBaseQueryError } from '@reduxjs/toolkit/query/react'
-import { refreshTokens, tokens } from './auth'
+import { WEB_HEADERS, refreshTokens, tokens } from './auth'
 import { list } from './format'
 import type * as T from './types'
 
 const raw = fetchBaseQuery({
   baseUrl: '/v1',
+  credentials: 'include', // login/signup receive the HttpOnly refresh cookie (also when the UI is on another origin)
   prepareHeaders: (h) => {
+    Object.entries(WEB_HEADERS).forEach(([k, v]) => h.set(k, v))
     if (tokens.access) h.set('Authorization', `Bearer ${tokens.access}`)
     return h
   },
@@ -13,8 +15,10 @@ const raw = fetchBaseQuery({
 
 const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (args, api, extra) => {
   const sent = tokens.access
-  let res = await raw(args, api, extra)
   const url = typeof args === 'string' ? args : args.url
+  // Signed out (e.g. a mounted query refetching during sign-out): don't send an unauthenticated request.
+  if (!sent && !url.startsWith('/auth/')) return { error: { status: 401, data: { error: { code: 'unauthorized', message: 'Not signed in' } } } }
+  let res = await raw(args, api, extra)
   if (res.error?.status === 401 && !url.startsWith('/auth/')) {
     if (await refreshTokens(sent)) res = await raw(args, api, extra)
     else tokens.clear()

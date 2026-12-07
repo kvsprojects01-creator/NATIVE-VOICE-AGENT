@@ -1,6 +1,7 @@
 import os
 import secrets
 from pathlib import Path
+from urllib.parse import urlsplit
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -25,7 +26,31 @@ JWT_SECRET = _jwt_secret()
 ACCESS_TTL_S = int(os.environ.get("ACCESS_TTL_S", 3600))
 REFRESH_TTL_S = int(os.environ.get("REFRESH_TTL_S", 30 * 86400))
 PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "http://localhost:8000")
-CORS_ORIGINS = os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",")
+
+
+def parse_origins(raw: str) -> list[str]:
+    """CORS_ORIGINS: comma-separated scheme://host[:port]. Credentials are allowed, so a wildcard is refused."""
+    out = []
+    for item in (o.strip().rstrip("/") for o in raw.split(",")):
+        if not item:
+            continue
+        parts = urlsplit(item)
+        if "*" in item or parts.scheme not in ("http", "https") or not parts.netloc or parts.path:
+            raise ValueError(f"CORS_ORIGINS entry {item!r} must be an explicit scheme://host[:port] (no wildcard)")
+        out.append(item)
+    if not out:
+        raise ValueError("CORS_ORIGINS must list at least one origin")
+    return out
+
+
+CORS_ORIGINS = parse_origins(os.environ.get("CORS_ORIGINS", "http://localhost:5173"))
+
+# ---- browser sessions (T13): refresh token in an HttpOnly cookie, access token in the page's memory only.
+REFRESH_COOKIE = "vd_refresh"
+REFRESH_COOKIE_PATH = "/v1/auth"  # sent only to refresh/logout(-all), never to the rest of the API
+COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "1") == "1"  # set 0 only for plain-http dev on a non-localhost host
+CLIENT_HEADER = "X-VD-Client"  # "web" = browser UI: cookie transport + CSRF checks (custom header forces preflight)
+SESSION_MAX_AGE_S = int(os.environ.get("SESSION_MAX_AGE_S", 30 * 86400))  # absolute cap from the original sign-in
 
 # Business rules observed on the marketing site (1 credit = ₹1).
 FREE_CREDITS = 50

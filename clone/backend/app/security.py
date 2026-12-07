@@ -7,9 +7,10 @@ from datetime import datetime, timezone
 
 import jwt
 from fastapi import Depends, HTTPException, Request
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from .config import ACCESS_TTL_S, JWT_SECRET, REFRESH_TTL_S
+from .config import ACCESS_TTL_S, JWT_SECRET, REFRESH_TTL_S, SESSION_MAX_AGE_S
 from .db import get_db
 from .models import ApiKey, RefreshToken, User, Workspace, new_id, utcnow
 
@@ -62,10 +63,19 @@ def _revoke_family(db: Session, family_id: str) -> int:
             .update({RefreshToken.revoked_at: utcnow()}, synchronize_session=False))
 
 
-def issue_refresh_token(db: Session, user_id: str, family_id: str | None = None, jti: str | None = None) -> str:
-    """Mint a refresh JWT and record its hash. A new family_id starts a new session. Caller commits."""
+def issue_refresh_token(db: Session, user_id: str, family_id: str | None = None, jti: str | None = None,
+                        session_start: int | None = None) -> str:
+    """Mint a refresh JWT and record its hash. A new family_id starts a new session. Caller commits.
+
+    `session_start` (epoch s, the `sat` claim) is when the user signed in; the token never outlives
+    `sat + SESSION_MAX_AGE_S`, however often it is rotated."""
     jti, family_id = jti or new_id(), family_id or new_id()
-    token = make_token(user_id, "refresh", jti=jti, fam=family_id)
+    now_s = int(time.time())
+    sat = session_start or now_s
+    left = sat + SESSION_MAX_AGE_S - now_s
+    if left <= 0:
+        raise HTTPException(401, SESSION_EXPIRED_MSG)
+    token = make_token(user_id, "refresh", ttl=min(REFRESH_TTL_S, left), jti=jti, fam=family_id, sat=sat)
     exp = jwt.decode(token, options={"verify_signature": False})["exp"]
     now = utcnow()
     # Expired rows can go: their JWTs fail signature-time checks anyway, so they're useless for reuse detection.
@@ -76,6 +86,24 @@ def issue_refresh_token(db: Session, user_id: str, family_id: str | None = None,
     return token
 
 
+def token_max_age(token: str) -> int:
+    """Seconds until a (verified) token expires: the refresh cookie's Max-Age."""
+    return max(0, int(jwt.decode(token, options={"verify_signature": False})["exp"]) - int(time.time()))
+
+
+def _session_start(db: Session, claims: dict, family_id: str) -> int:
+    """`sat` claim; pre-T13 tokens lack it, so fall back to the family's oldest stored row (conservative)."""
+    if isinstance(claims.get("sat"), int):
+        return claims["sat"]
+    first = db.query(func.min(RefreshToken.created_at)).filter(RefreshToken.family_id == family_id).scalar()
+    if first is None:
+        return 0
+    if first.tzinfo is None:  # SQLite returns naive UTC
+        first = first.replace(tzinfo=timezone.utc)
+    return int(first.timestamp())
+
+
+SESSION_EXPIRED_MSG = "Your session has expired. Please sign in again."
 REUSE_MSG = "Refresh token reuse detected; all sessions from that sign-in were signed out. Please sign in again."
 
 
@@ -94,6 +122,11 @@ def rotate_refresh_token(db: Session, token: str) -> tuple[User, str]:
         _revoke_family(db, row.family_id)  # a rotated (spent) token came back: assume it was copied
         db.commit()
         raise HTTPException(401, REUSE_MSG)
+    sat = _session_start(db, claims, row.family_id)
+    if sat + SESSION_MAX_AGE_S <= int(time.time()):  # absolute cap: refresh never extends a session
+        _revoke_family(db, row.family_id)
+        db.commit()
+        raise HTTPException(401, SESSION_EXPIRED_MSG)
     user = db.get(User, row.user_id)
     if not user:
         raise HTTPException(401, "User not found")
@@ -107,7 +140,7 @@ def rotate_refresh_token(db: Session, token: str) -> tuple[User, str]:
         _revoke_family(db, row.family_id)
         db.commit()
         raise HTTPException(401, REUSE_MSG)
-    new = issue_refresh_token(db, user.id, row.family_id, new_jti)
+    new = issue_refresh_token(db, user.id, row.family_id, new_jti, session_start=sat)
     db.commit()
     return user, new
 

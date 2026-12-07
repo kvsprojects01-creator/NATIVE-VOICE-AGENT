@@ -23,6 +23,8 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
 | T10 | backend | Exotel telephony provider: `ExotelTelephony` (env-only config, `TELEPHONY_PROVIDER=exotel`, simulator stays default), outbound placement, signed StatusCallback webhook with CallSid dedupe and status mapping, inbound Voicebot resolver routing to the employee bound to the ExoPhone, bidirectional media WebSocket bridged into STT→LLM→TTS with barge-in/clear, retries only for idempotent calls, clean ends on provider errors | pytest ×3 green with mocked Exotel HTTP + fake WS frames, ROUTES.md regenerated, draft PR stacked on #9 |
 | T11 | backend | Sarvam live readiness: verify STT/TTS/LLM request+response shapes against current docs and fix mismatches; streaming STT/TTS clients wired into the media bridge with batch fallback; FailoverChain per stage with per-turn latency; `scripts/live_check.py` (manual, opt-in); README for keys, Exotel test number, tunnel and Exotel flow setup | pytest ×3 green with mocked HTTP/WS, draft PR stacked on T10 |
 | T12 | backend | Restrict `POST /v1/auth/logout-all` to real user logins (JWT access token): workspace API keys (`opk_…`) get 403 with a clear error and revoke nothing | pytest ×3 green, draft PR stacked on #11 |
+| T13 | backend | Browser auth via cookies: refresh token in an HttpOnly/Secure(env)/SameSite=Strict cookie scoped to `/v1/auth`, access token in memory only; CSRF (custom header + Origin) on cookie refresh/logout; logout(-all) clear the cookie; body flow kept for API clients; CORS explicit origins only; absolute session cap `SESSION_MAX_AGE_S`; frontend migrates/clears localStorage, restores the session on load, Web Locks + fallback lock, WS keeps 4401 sign-out | pytest ×3 green, `tsc -b`/build/`npm test` green, acceptance 8/8, draft PR stacked on #12 |
+| T14 | backend | Postgres-ready + multi-worker safe: DB layer on Postgres via `DATABASE_URL` (SQLite default), no SQLite-only SQL, CI job with a Postgres service; rate limiter + login throttle on Redis (`REDIS_URL`, in-process fallback), ledger serialised by Postgres row/advisory locks; README `--proxy-headers` + docker-compose (api, postgres, redis, frontend) | pytest ×3 green on SQLite + Postgres, CI green, draft PR stacked on T13 |
 
 ## Status log
 (updated per task)
@@ -207,3 +209,35 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
   - API-key call → 403 and both sessions still refresh; JWT call → `{"revoked": 2}` as before.
 - `ROUTES.md` regenerated with `scripts/dump_routes.py`: identical (no route added/removed).
 - `.venv/bin/python -m pytest -q` → **121 passed** ×3.
+
+### T13 (backend) — browser auth via cookies, CSRF, absolute session cap — 2026-12-07 IST
+- Branch `agent/backend/T13` from `origin/agent/backend/T12` (6a7b271; stacked on draft PR #12).
+- TDD backend: `tests/test_auth_cookies.py` (23 tests) written first; 21 failed for the intended reasons (no cookie,
+  no CSRF, no cap, no `parse_origins`). Mutation check after the fix: disabling the CSRF check or the cap fails 11.
+  - Transport: `X-VD-Client: web` (sent by the UI) ⇒ login/signup/refresh set `vd_refresh` (`HttpOnly`,
+    `SameSite=Strict`, `Path=/v1/auth`, `Secure` unless `COOKIE_SECURE=0`, `Max-Age` = token life) and the body has
+    no `refresh_token`. No header ⇒ unchanged body flow for API clients (no cookie). Body token + web header ⇒
+    exchanged for a cookie session (localStorage migration).
+  - CSRF: a cookie is used only with the web header **and** an `Origin` (or `Referer`) in `CORS_ORIGINS` or equal to
+    the API host; `null`/foreign/missing origin → `403 forbidden`, token not spent. Web login/signup checked too.
+  - Logout (no body) revokes the cookie's session and clears it; logout-all clears it; a `401` on a web refresh
+    (reuse, signed out, expired, missing) clears it. Reuse detection unchanged (cookie replay → family revoked).
+  - `SESSION_MAX_AGE_S` (30 d): signed `sat` claim from the original sign-in, successors + cookie clamped to it,
+    refresh past it → family revoked + `401` "session has expired"; pre-T13 tokens use the family's oldest row.
+  - `config.parse_origins`: `CORS_ORIGINS` must be explicit `scheme://host[:port]`; `*`/malformed → startup error.
+- TDD frontend: `src/lib/auth.test.ts` rewritten (14 tests; red first, then mutation-checked: removing the
+  single-flight guard, the once-only legacy exchange, the storage-lock race check or the cross-tab sign-out each fails).
+  `auth.ts`: access token in memory; legacy `vd_access_token`/`vd_refresh_token` wiped at import and the old refresh
+  token exchanged once; `restoreSession()` on app load (`App.tsx` shows the boot loader until it resolves; skipped
+  when the token-free `vd_session` flag is absent, so signed-out loads send no 401-bound request); Web Locks or a
+  `vd_refresh_lock` localStorage lock (owner id + expiry only); `BroadcastChannel('vd-auth')` sign-out to other tabs.
+  `api.ts`: `credentials: 'include'`, `X-VD-Client: web`, and no unauthenticated request while signed out (the `/me`
+  refetch during sign-out used to 401). WebSocket unchanged (`?token=` from memory; 4401 → refresh or sign out).
+- `scripts_acceptance.py` now mints its API token from the cookie under the app's lock, checks the cookie flags,
+  that no token is in web storage, reload + deep-link restore, and that the Sign out button clears the cookie.
+- Results: `.venv/bin/python -m pytest -q` → **144 passed** ×3 · `npx tsc -b` ✅ · `npm run build` ✅ · `npm test`
+  **21/21** · acceptance **8/8** against `http://localhost:5173` with the default `COOKIE_SECURE=1` (0 console errors,
+  0 API ≥400; 20 WebSocket connects, all accepted). Manual migration check: a pre-T13 localStorage session opens
+  `/leads` signed in, old keys gone, cookie set. `ROUTES.md` regenerated: identical (no path changes).
+  (Sandbox needed `playwright install chromium-headless-shell` + `apt-get install libatk1.0-0 libxcomposite1
+  libxdamage1 libatspi2.0-0` again.) Servers killed by PID.

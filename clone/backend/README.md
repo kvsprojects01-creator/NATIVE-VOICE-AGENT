@@ -37,6 +37,20 @@ Frontend: `cd ../frontend && npm run dev` (port 5173, proxies `/v1` incl. the We
   only. Access JWTs stay stateless: they remain valid until `ACCESS_TTL_S` after logout. Refresh tokens issued
   before this change have no server record and are rejected once (users sign in again). There are no
   password-change/reset routes yet; when added they must call `revoke_all_refresh_tokens`.
+- Browser sessions (T13): the UI sends `X-VD-Client: web` on every call. Then login/signup/refresh put the refresh
+  token **only** in a `vd_refresh` cookie (`HttpOnly; SameSite=Strict; Path=/v1/auth; Secure` unless
+  `COOKIE_SECURE=0`, `Max-Age` = the token's remaining life) and the body carries just `access_token`, `token_type`,
+  `user` (the UI keeps the access token in memory). `POST /v1/auth/refresh` and `/v1/auth/logout` with no body read
+  the cookie. CSRF: a cookie is only accepted with the `X-VD-Client: web` header (a custom header forces a CORS
+  preflight that only `CORS_ORIGINS` pass) **and** an `Origin` (or `Referer`) that is in `CORS_ORIGINS` or equals the
+  API's own host; otherwise `403` and nothing is spent. A web login/signup from a foreign origin is also `403` (login
+  CSRF). Logout, logout-all and any `401` on a web refresh clear the cookie. API clients (no header) keep the body
+  flow unchanged: `refresh_token` in the response and in the refresh/logout body, no cookie. A body token sent *with*
+  the web header is exchanged for a cookie session (how the UI migrates sessions stored by older builds).
+- Absolute session cap: a session (refresh-token family) ends `SESSION_MAX_AGE_S` (default 30 days) after the
+  original sign-in, however often it is refreshed. The sign-in time travels in the refresh JWT's signed `sat` claim;
+  rotated tokens and the cookie are clamped to it, and a refresh past it revokes the family → `401` "session has
+  expired". Tokens from before T13 (no `sat`) count from the family's oldest stored row.
 - Errors: every non-2xx is `{"error": {"code", "message", "request_id"}}` (validation errors add `details`).
   Each response carries `X-Request-ID` (echoed from the request when it's a safe token, generated otherwise).
 - Realtime: `ws://host/v1/ws?token=<access JWT or API key>`; events `call.updated`, `campaign.updated`,
@@ -58,8 +72,10 @@ Frontend: `cd ../frontend && npm run dev` (port 5173, proxies `/v1` incl. the We
 |---|---|---|
 | `DATABASE_URL` | `sqlite:///<backend>/app.db` | SQLAlchemy URL |
 | `JWT_SECRET` | random, persisted to `.jwt_secret` (0600) | Token signing. **Set it in any shared deployment.** |
-| `ACCESS_TTL_S` / `REFRESH_TTL_S` | 3600 / 30 days | Token lifetimes (refresh TTL restarts on each rotation) |
-| `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated allowed origins |
+| `ACCESS_TTL_S` / `REFRESH_TTL_S` | 3600 / 30 days | Token lifetimes (refresh TTL restarts on each rotation, capped by `SESSION_MAX_AGE_S`) |
+| `SESSION_MAX_AGE_S` | 30 days | Absolute session length from the original sign-in; refresh never extends it |
+| `COOKIE_SECURE` | `1` | `Secure` flag on the refresh cookie. Browsers accept Secure cookies on `http://localhost`; set `0` only for plain-http dev on another host |
+| `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated explicit origins (`scheme://host[:port]`). Credentials are allowed, so `*` (or any malformed entry) fails at startup. Also the CSRF origin allowlist |
 | `PUBLIC_BASE_URL` | `http://localhost:8000` | Used in intake and recording URLs |
 | `RUNNER_ENABLED` | `1` | `0` disables the background campaign/scheduled-call runner (e.g. a read-only API replica) |
 | `SIM_TIME_SCALE` | `0.05` | Real seconds per simulated call second (tests use 0.0005) |
