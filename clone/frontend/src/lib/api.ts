@@ -12,10 +12,11 @@ const raw = fetchBaseQuery({
 })
 
 const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (args, api, extra) => {
+  const sent = tokens.access
   let res = await raw(args, api, extra)
   const url = typeof args === 'string' ? args : args.url
   if (res.error?.status === 401 && !url.startsWith('/auth/')) {
-    if (await refreshTokens()) res = await raw(args, api, extra)
+    if (await refreshTokens(sent)) res = await raw(args, api, extra)
     else tokens.clear()
   }
   return res
