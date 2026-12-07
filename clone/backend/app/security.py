@@ -138,6 +138,7 @@ class Ctx:
     user: User
     ws: Workspace
     db: Session
+    via: str = "jwt"  # "jwt" = a user's access token, "api_key" = a workspace API key (opk_…)
 
 
 def ctx_for_token(db: Session, token: str) -> Ctx:
@@ -148,7 +149,7 @@ def ctx_for_token(db: Session, token: str) -> Ctx:
         key.last_used_at = utcnow()
         db.commit()
         ws = db.get(Workspace, key.workspace_id)
-        return Ctx(db.get(User, ws.owner_id), ws, db)
+        return Ctx(db.get(User, ws.owner_id), ws, db, via="api_key")
     claims = decode_token(token, "access")
     user = db.get(User, claims["sub"])
     if not user:
@@ -164,3 +165,15 @@ def current(request: Request, db: Session = Depends(get_db)) -> Ctx:
     if not auth.lower().startswith("bearer "):
         raise HTTPException(401, "Missing bearer token")
     return ctx_for_token(db, auth[7:].strip())
+
+
+def require_user_session(action: str):
+    """Dependency factory for routes only a signed-in user may call, never a workspace API key.
+
+    `action` completes the 403 message: "Workspace API keys cannot <action>. Sign in ..."."""
+    def dep(ctx: Ctx = Depends(current)) -> Ctx:
+        if ctx.via != "jwt":
+            raise HTTPException(403, f"Workspace API keys cannot {action}. "
+                                     "Sign in as a user and call this with your access token.")
+        return ctx
+    return dep

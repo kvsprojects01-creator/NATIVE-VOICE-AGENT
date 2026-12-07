@@ -11,7 +11,7 @@ from ..config import FREE_CREDITS
 from ..db import get_db
 from ..models import User, Workspace
 from ..security import (Ctx, current, hash_password, issue_refresh_token, make_token, revoke_all_refresh_tokens,
-                        revoke_refresh_session, rotate_refresh_token, verify_password)
+                        require_user_session, revoke_refresh_session, rotate_refresh_token, verify_password)
 from ..services import credit, user_out, workspace_out
 
 router = APIRouter(tags=["auth"])
@@ -139,8 +139,9 @@ def logout(body: RefreshIn, db: Session = Depends(get_db)):
 
 
 @router.post("/auth/logout-all")
-def logout_all(ctx: Ctx = Depends(current)):
-    """Revokes every refresh token of the signed-in user (all devices). Access tokens live out their short TTL."""
+def logout_all(ctx: Ctx = Depends(require_user_session("sign users out"))):
+    """Revokes every refresh token of the signed-in user (all devices). Access tokens live out their short TTL.
+    User access tokens only: a workspace API key gets 403 and nothing is revoked."""
     return {"revoked": revoke_all_refresh_tokens(ctx.db, ctx.user.id)}
 
 

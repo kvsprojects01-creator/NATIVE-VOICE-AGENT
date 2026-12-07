@@ -136,3 +136,25 @@ def test_create_all_adds_the_refresh_tokens_table_to_a_pre_t9_database():
         "id", "user_id", "family_id", "token_hash", "created_at", "expires_at", "revoked_at", "replaced_by"}
     eng.dispose()
     assert sqlite3.connect(path).execute("SELECT email FROM users").fetchall() == [("a@b.c",)]
+
+
+def test_logout_all_rejects_workspace_api_keys_and_revokes_nothing(client):
+    """T12: an API key (e.g. a CRM integration) must not be able to sign the owner out everywhere."""
+    s = signup(client)
+    second = client.post("/v1/auth/login", json={"email": s["email"], "password": s["password"]}).json()
+    raw = client.post("/v1/api-keys", json={"name": "CRM"}, headers=_bearer(s["access_token"])).json()["key"]
+    assert raw.startswith("opk_")
+
+    r = client.post("/v1/auth/logout-all", headers=_bearer(raw))
+    assert r.status_code == 403
+    err = r.json()["error"]
+    assert err["code"] == "forbidden"
+    assert "api key" in err["message"].lower() and "sign in" in err["message"].lower()
+    # nothing was revoked: both sessions still refresh
+    s_rt = _refresh(client, s["refresh_token"])
+    assert s_rt.status_code == 200
+    assert _refresh(client, second["refresh_token"]).status_code == 200
+    # a real user login still works, and revokes both live sessions
+    r = client.post("/v1/auth/logout-all", headers=_bearer(s["access_token"]))
+    assert r.status_code == 200 and r.json() == {"revoked": 2}
+    assert _refresh(client, s_rt.json()["refresh_token"]).status_code == 401
