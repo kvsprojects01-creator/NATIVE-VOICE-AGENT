@@ -329,3 +329,9 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
   setup actions' built-in `cache:` input, unchanged). Inputs used (`python-version`, `cache`, `cache-dependency-path`,
   `node-version`) are unchanged in v7; v7 release notes list no removal of them.
 - REVIEW.md: no Node 20 deprecation note present — unchanged.
+- CI: draft PR #16, run [48366167517](https://github.com/kvsprojects01-creator/NATIVE-VOICE-AGENT/actions/runs/48366167517)
+  on head b8a57a5 → ✅ success for all three jobs (runner logs: checkout@v7, setup-python@v7, setup-node@v7 downloaded).
+  Drift step "No new upgrade operations detected" in both backend jobs; pytest 180 passed + 2 skipped (SQLite),
+  182 passed (Postgres 17 + Redis 7); frontend tsc/build OK, `npm test` 21/21. **0 annotations** on every job (was 1
+  Node 20 deprecation warning per job). Remaining in-log warning: the known StarletteDeprecationWarning (httpx
+  TestClient), unrelated. No fix needed.
