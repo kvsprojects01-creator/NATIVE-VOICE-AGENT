@@ -312,3 +312,7 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
   (`python -m app.migrations`), `api` waits for `service_completed_successfully`. Docker unavailable in sandbox:
   compose/Dockerfile YAML-checked only.
 - Docs: backend README "Database migrations"; REVIEW.md no-migrations risk resolved + 3 new LOW risks; root README.
+- CI: draft PR #15, run [48359596969](https://github.com/kvsprojects01-creator/NATIVE-VOICE-AGENT/actions/runs/48359596969)
+  on head 3081797 → ✅ success for all three jobs. Drift step ran in both backend jobs ("No new upgrade operations
+  detected"); pytest 180 passed + 2 skipped (SQLite), 182 passed (Postgres 17 + Redis 7). No fix needed.
+  Local Postgres/Redis stopped by PID.
