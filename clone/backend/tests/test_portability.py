@@ -148,13 +148,16 @@ def test_runner_leadership_is_always_held_on_sqlite_and_exclusive_on_postgres():
 
 
 def test_workers_starting_together_create_the_schema_once_without_errors():
-    """Every worker runs create_schema() at startup; on a fresh Postgres database they must not race."""
+    """Every worker runs create_schema() (= the Alembic upgrade, T15) at startup; on a fresh Postgres database they
+    must not race: exactly one migrates, the others find it at head."""
     from sqlalchemy import create_engine, inspect, text
 
     from app.db import IS_POSTGRES, Base, create_schema, engine
+    from app.migrations import current_revision, head_revision, upgrade_to_head
 
     if not IS_POSTGRES:
-        create_schema()  # idempotent on the existing SQLite schema
+        create_schema()  # idempotent on the suite's already-migrated SQLite schema
+        assert upgrade_to_head() == "current"
         return
     name = "vd_schema_" + uuid.uuid4().hex[:8]
     with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as c:
@@ -164,7 +167,10 @@ def test_workers_starting_together_create_the_schema_once_without_errors():
         with ThreadPoolExecutor(6) as pool:
             list(pool.map(lambda _: create_schema(fresh), range(6)))  # raises if any worker hit a duplicate
         assert set(Base.metadata.tables) <= set(inspect(fresh).get_table_names())
+        with fresh.connect() as c:
+            assert current_revision(c) == head_revision()
+            assert c.execute(text("SELECT count(*) FROM alembic_version")).scalar() == 1
     finally:
         fresh.dispose()
         with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as c:
-            c.execute(text(f'DROP DATABASE IF EXISTS "{name}"'))
+            c.execute(text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))

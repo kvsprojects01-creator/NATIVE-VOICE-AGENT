@@ -29,6 +29,10 @@ jobs:
           cache: pip
           cache-dependency-path: clone/backend/requirements.txt
       - run: pip install -r requirements.txt
+      - name: migrations match the models (alembic upgrade head && alembic check)
+        run: |
+          export DATABASE_URL="sqlite:///$RUNNER_TEMP/drift.db"
+          alembic upgrade head && alembic check
       - run: python -m pytest -q
 
   backend-postgres:
@@ -64,6 +68,10 @@ jobs:
           cache: pip
           cache-dependency-path: clone/backend/requirements.txt
       - run: pip install -r requirements.txt
+      - name: migrations match the models (alembic upgrade head && alembic check)
+        run: |
+          export DATABASE_URL="$TEST_DATABASE_URL"
+          alembic upgrade head && alembic check
       - run: python -m pytest -q
 
   frontend:

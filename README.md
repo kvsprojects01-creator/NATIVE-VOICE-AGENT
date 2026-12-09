@@ -38,12 +38,14 @@ docker compose exec api python seed.py                              # optional d
 `WEB_CONCURRENCY=2` workers, `--proxy-headers --forwarded-allow-ips=$FORWARDED_ALLOW_IPS`) and the UI image
 (`clone/frontend/Dockerfile`: the built SPA on nginx, which also proxies `/v1` incl. WebSockets and `/lead-intake`
 to the API, so browser and API share one origin and the `SameSite=Strict` cookie works). Only port 8080 is published.
+A one-off `migrate` service (`python -m app.migrations`) brings the database to the latest Alembic revision before the
+API starts (see [`clone/backend/README.md`](clone/backend/README.md#database-migrations)).
 Set `POSTGRES_PASSWORD`, and for a real host `PUBLIC_APP_URL`/`PUBLIC_BASE_URL` (https) too. Why several workers are
 safe and what `--proxy-headers` is for: [`clone/backend/README.md`](clone/backend/README.md#postgres-redis-and-multiple-workers).
 
 ## CI
 
-`.github/workflows/ci.yml` runs backend `pytest` (on SQLite, and again on Postgres 17 + Redis 7 service
-containers) and frontend `tsc -b`, `npm run build`, `npm test` on every pull
+`.github/workflows/ci.yml` runs a migration drift check (`alembic upgrade head && alembic check`) and backend
+`pytest` (on SQLite, and again on Postgres 17 + Redis 7 service containers) and frontend `tsc -b`, `npm run build`, `npm test` on every pull
 request and on pushes to `main`. GitHub Actions must be enabled for the repository
 (Settings → Actions → General → "Allow all actions and reusable workflows"); if a PR shows no checks, start there.

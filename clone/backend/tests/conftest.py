@@ -27,9 +27,13 @@ from app.main import app  # noqa: E402
 @pytest.fixture(scope="session")
 def client():
     if os.environ.get("TEST_DATABASE_URL"):  # a reused server database: start from empty tables
+        from sqlalchemy import text
+
         from app.db import Base, engine
         Base.metadata.drop_all(engine)
-    with TestClient(app) as c:  # runs lifespan: tables + background runner
+        with engine.begin() as conn:  # so startup migrates from scratch instead of trusting a stale version row
+            conn.execute(text("DROP TABLE IF EXISTS alembic_version"))
+    with TestClient(app) as c:  # runs lifespan: migrations (alembic upgrade head) + background runner
         yield c
 
 

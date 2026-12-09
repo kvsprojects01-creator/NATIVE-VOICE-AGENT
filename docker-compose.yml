@@ -24,6 +24,18 @@ services:
       timeout: 5s
       retries: 12
 
+  # One-off: brings the database to the latest Alembic revision (and stamps a pre-T15 create_all database) before
+  # the API starts. The API runs the same idempotent step at startup; this keeps a failed migration out of the workers.
+  migrate:
+    build: ./clone/backend
+    command: ["python", "-m", "app.migrations"]
+    restart: "no"
+    environment:
+      DATABASE_URL: postgresql://vaanidesk:${POSTGRES_PASSWORD:-vaanidesk-local}@postgres:5432/vaanidesk
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (e.g. openssl rand -base64 48)}
+    depends_on:
+      postgres: { condition: service_healthy }
+
   api:
     build: ./clone/backend
     environment:
@@ -40,6 +52,7 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
 
   frontend:
     build: ./clone/frontend

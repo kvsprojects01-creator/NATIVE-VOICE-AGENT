@@ -117,9 +117,11 @@ def test_concurrent_refreshes_of_one_token_let_exactly_one_through(client):
     assert codes.count(200) == 1 and codes.count(401) == 3, codes
 
 
-def test_create_all_adds_the_refresh_tokens_table_to_a_pre_t9_database():
-    """No migration needed: create_all creates a missing table and leaves existing tables and rows alone."""
-    from app.db import Base
+def test_startup_migration_adds_the_refresh_tokens_table_to_a_pre_t9_database():
+    """T15: a pre-T9 create_all database (no refresh_tokens, no alembic_version) is verified, gets the missing table,
+    and is stamped by the startup migration path; existing tables and rows are left alone."""
+    from app.db import Base, create_schema
+    from app.migrations import current_revision, head_revision
 
     path = Path(tempfile.mkdtemp(prefix="vd-pre-t9-")) / "old.db"
     eng = create_engine(f"sqlite:///{path}")
@@ -129,11 +131,13 @@ def test_create_all_adds_the_refresh_tokens_table_to_a_pre_t9_database():
         c.execute(text("INSERT INTO users (id, email, password_hash, name, created_at) "
                           "VALUES ('u1', 'a@b.c', 'x', 'A', '2026-01-01 00:00:00')"))
     assert "refresh_tokens" not in inspect(eng).get_table_names()
-    Base.metadata.create_all(eng)
+    create_schema(eng)  # what the API runs at startup
     insp = inspect(eng)
     assert "refresh_tokens" in insp.get_table_names()
     assert {c["name"] for c in insp.get_columns("refresh_tokens")} >= {
         "id", "user_id", "family_id", "token_hash", "created_at", "expires_at", "revoked_at", "replaced_by"}
+    with eng.connect() as c:
+        assert current_revision(c) == head_revision()
     eng.dispose()
     assert sqlite3.connect(path).execute("SELECT email FROM users").fetchall() == [("a@b.c",)]
 

@@ -25,6 +25,7 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
 | T12 | backend | Restrict `POST /v1/auth/logout-all` to real user logins (JWT access token): workspace API keys (`opk_…`) get 403 with a clear error and revoke nothing | pytest ×3 green, draft PR stacked on #11 |
 | T13 | backend | Browser auth via cookies: refresh token in an HttpOnly/Secure(env)/SameSite=Strict cookie scoped to `/v1/auth`, access token in memory only; CSRF (custom header + Origin) on cookie refresh/logout; logout(-all) clear the cookie; body flow kept for API clients; CORS explicit origins only; absolute session cap `SESSION_MAX_AGE_S`; frontend migrates/clears localStorage, restores the session on load, Web Locks + fallback lock, WS keeps 4401 sign-out | pytest ×3 green, `tsc -b`/build/`npm test` green, acceptance 8/8, draft PR stacked on #12 |
 | T14 | backend | Postgres-ready + multi-worker safe: DB layer on Postgres via `DATABASE_URL` (SQLite default), no SQLite-only SQL, CI job with a Postgres service; rate limiter + login throttle on Redis (`REDIS_URL`, in-process fallback), ledger serialised by Postgres row/advisory locks; README `--proxy-headers` + docker-compose (api, postgres, redis, frontend) | pytest ×3 green on SQLite + Postgres, CI green, draft PR stacked on T13 |
+| T15 | backend | Alembic migrations: baseline revision of the T14 schema, startup `upgrade_to_head()` instead of `create_all` (advisory lock, legacy `create_all` DBs verified + stamped, never dropped), CI drift check (`alembic upgrade head && alembic check`) on SQLite + Postgres, Compose `migrate` one-off, docs | pytest ×3 green on SQLite + Postgres, CI green, draft PR stacked on T14 |
 
 ## Status log
 (updated per task)
@@ -286,3 +287,28 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
 - CI: draft PR #14, run [47817080289](https://github.com/kvsprojects01-creator/NATIVE-VOICE-AGENT/actions/runs/47817080289)
   on head aea079c → ✅ success for all three jobs: backend pytest (SQLite), **backend pytest on Postgres 17 +
   Redis 7 service containers** (new), frontend tsc/build/test. No fix needed.
+
+### T15 (backend) — Alembic migrations — 2026-12-09 IST
+- Branch `agent/backend/T15` from `agent/backend/T14` (6928b11; stacked on draft PR #14).
+- `alembic>=1.13` (1.20.1 with SQLAlchemy 2.1.9). `alembic.ini` + `alembic/env.py` (URL from `DATABASE_URL` via app
+  config, `Base.metadata`, `compare_type`, SQLite `render_as_batch`, advisory lock on Postgres for the CLI too).
+  `alembic/versions/0001_baseline_schema.py`: frozen T14 schema (24 tables, 71 indexes, 2 named unique constraints).
+- `app/migrations.py`: `upgrade_to_head()` → `upgraded` / `stamped` / `current`; one transaction under
+  `pg_advisory_xact_lock`; an unversioned `create_all` database is diffed against the baseline, tables it predates
+  are created, then it is stamped `0001`; any other difference → `LegacySchemaError` (nothing changed, never drops).
+  `python -m app.migrations` = same path. `db.create_schema()` now calls it (API lifespan, seed, scripts).
+- Tests: `tests/test_migrations.py` (12). Fixes this round: drift test copies tables with `Table.to_metadata(new_md)`
+  (no `MetaData.to_metadata` in SA 2.1) and adds a column → exactly one `add_column`; index assertion ignores the
+  index Postgres reports behind each UNIQUE constraint (`duplicates_constraint`). `test_portability` worker-race test
+  and the pre-T9 refresh-token test now go through the migration path (asserting head revision / one version row).
+- Results: `pytest -q` → **180 passed, 2 skipped** ×3 on SQLite (the 2 skips are the Postgres-only worker races) and
+  **182 passed** ×3 on Postgres 17 + Redis 8 (local, apt). `alembic upgrade head && alembic check` → "No new upgrade
+  operations detected" on SQLite and Postgres (the Float columns `leads.time_to_call_s`, `transactions.minutes` are
+  `double precision` with no false type diff). Legacy on Postgres: `create_all` DB + `python -m app.migrations` →
+  `stamped`, rerun → `current`; 6 workers on a legacy DB → 1 stamped + 5 current. Plain `alembic upgrade head` on an
+  unstamped legacy SQLite DB exits 1 (as documented).
+- CI: drift step (`alembic upgrade head && alembic check`) before pytest in `backend` (temp SQLite file) and
+  `backend-postgres` (`$TEST_DATABASE_URL`). Docker: `COPY alembic alembic.ini`; Compose one-off `migrate` service
+  (`python -m app.migrations`), `api` waits for `service_completed_successfully`. Docker unavailable in sandbox:
+  compose/Dockerfile YAML-checked only.
+- Docs: backend README "Database migrations"; REVIEW.md no-migrations risk resolved + 3 new LOW risks; root README.

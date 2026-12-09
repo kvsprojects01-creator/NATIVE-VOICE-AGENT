@@ -34,8 +34,8 @@ export REDIS_URL=redis://host:6379/0
     --proxy-headers --forwarded-allow-ips=<your proxy's IP>
 ```
 
-- Tables are created at startup (`create_all`, no migrations); workers starting together on a fresh database are
-  serialised by a Postgres advisory lock. URL-encode special characters in the password.
+- The schema is migrated at startup (Alembic, see "Database migrations"); workers starting together are serialised
+  by a Postgres advisory lock. URL-encode special characters in the password.
 - What makes several workers safe:
   - **Ledger**: every balance change locks the workspace row (`SELECT … FOR UPDATE`), so concurrent charges in
     different workers are serialised and can't overdraw or lose updates (SQLite, being single-process, uses a
@@ -55,6 +55,30 @@ export REDIS_URL=redis://host:6379/0
 - Tests on Postgres + Redis (what the `backend-postgres` CI job runs; tables in that database are dropped first):
   `TEST_DATABASE_URL=postgresql+psycopg://vd:vd@localhost/vd_test REDIS_URL=redis://localhost:6379/0 .venv/bin/python -m pytest -q`
 - Docker Compose (UI behind nginx + API ×2 + Postgres + Redis): see the repository README.
+
+## Database migrations
+
+The schema is managed by Alembic (`alembic/`, `alembic.ini`; revision `0001` is the baseline = the schema as of T14).
+The URL comes from `DATABASE_URL` (app config), never from `alembic.ini`, so the CLI and the API migrate the same
+database. The API (and `seed.py`) run `app.migrations.upgrade_to_head()` at startup: it takes the schema advisory
+lock on Postgres, upgrades to head, and is a no-op when the database is already current.
+
+Changing a model:
+
+```bash
+.venv/bin/alembic revision --autogenerate -m "add score to leads"   # writes alembic/versions/<rev>_….py
+#   review the generated file by hand: autogenerate misses renames (drop+add), server defaults, data migrations,
+#   and on SQLite table changes run in batch mode (copy-and-move)
+.venv/bin/alembic upgrade head      # apply it (or just start the API)
+.venv/bin/alembic check             # exits non-zero when the models and the migrations differ (CI runs this)
+```
+
+Databases made before T15 (by `create_all`, no `alembic_version` table): run `.venv/bin/python -m app.migrations`
+(or start the API, which does the same). It compares the database with the baseline; when it matches, it creates any
+tables the database predates (e.g. `refresh_tokens`), stamps revision `0001` and upgrades, keeping all data. Any other
+difference stops with `LegacySchemaError` listing it; nothing is dropped or recreated. Plain `alembic upgrade head`
+refuses such a database (its `CREATE TABLE` fails before anything changes), so use `python -m app.migrations` for it.
+Docker Compose runs `python -m app.migrations` as a one-off `migrate` service before the API starts.
 
 ## API conventions
 

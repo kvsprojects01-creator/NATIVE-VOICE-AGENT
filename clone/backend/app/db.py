@@ -32,13 +32,11 @@ SCHEMA_LOCK_KEY = 0x76647363  # "vdsc"
 
 
 def create_schema(bind=None) -> None:
-    """create_all, serialised across workers on Postgres (several workers starting on a fresh database would
-    otherwise race to CREATE the same tables). No migrations: new tables are added, existing ones left alone."""
-    bind = bind or engine
-    with bind.begin() as conn:
-        if bind.dialect.name == "postgresql":
-            conn.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": SCHEMA_LOCK_KEY})
-        Base.metadata.create_all(conn)
+    """Bring the schema to the latest Alembic revision (see app/migrations.py). Serialised across workers on Postgres
+    by an advisory lock; a pre-migration create_all database is verified and stamped, never recreated."""
+    from .migrations import upgrade_to_head  # app.migrations imports this module
+
+    upgrade_to_head(bind)
 
 
 def get_db():

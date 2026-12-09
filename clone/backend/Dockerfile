@@ -5,6 +5,8 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
+COPY alembic ./alembic
+COPY alembic.ini ./
 COPY seed.py ./
 COPY scripts ./scripts
 RUN useradd --system --uid 10001 api && chown -R api /app
