@@ -1,4 +1,4 @@
-"""Outline: live calls through a Pipecat pipeline (not wired into the runner).
+"""Outline: live calls through a Pipecat pipeline (not wired in; live Exotel calls use app/media_bridge.py).
 
 The batch runner in app/runner.py simulates calls turn by turn. For real-time calls the original stack
 streams audio: telephony media stream -> Sarvam STT -> LLM (with tools: custom APIs, calendar) ->

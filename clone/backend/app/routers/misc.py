@@ -3,20 +3,18 @@ import asyncio
 import hmac
 import logging
 import secrets
-import threading
-import time
-from collections import defaultdict, deque
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import func, or_
 
+from .. import limits
 from ..catalog import VOICES_BY_ID
 from ..db import SessionLocal, get_db
 from ..events import hub
 from ..models import ApiKey, Call, Employee, InboundMessage, Lead, ScheduledCall, WebhookEvent, utcnow
-from ..security import Ctx, current, ctx_for_token, hash_api_key
+from ..security import Ctx, current, ctx_for_token, hash_api_key, require_user_session
 from ..services import calls_out, intake_lead
 from ..util import iso, owned, row
 from .employees import map_payload
@@ -33,11 +31,8 @@ def voices(ctx: Ctx = Depends(current)):
 
 
 # ---------------------------------------------------------------- API keys
-def user_session(request: Request, ctx: Ctx = Depends(current)) -> Ctx:
-    """Key management needs a signed-in user: an API key must not be able to mint or revoke keys."""
-    if request.headers.get("authorization", "")[7:].strip().startswith("opk_"):
-        raise HTTPException(403, "API keys cannot manage API keys")
-    return ctx
+# Key management needs a signed-in user: an API key must not be able to mint or revoke keys.
+user_session = require_user_session("manage API keys")
 
 
 class ApiKeyIn(BaseModel):
@@ -214,25 +209,13 @@ async def ws_endpoint(websocket: WebSocket, token: str = ""):
 
 # ---------------------------------------------------------------- public lead intake
 RATE_LIMIT, RATE_WINDOW_S, MAX_BODY = 60, 60.0, 64 * 1024
-_hits: dict[str, deque] = defaultdict(deque)
-_hits_lock = threading.Lock()
+# Per slug; counts every attempt (bad secrets too) so secrets can't be brute-forced. Shared across workers via Redis
+# when REDIS_URL is set (app/limits.py), else per process.
+_intake_window = limits.window("lead-intake", RATE_LIMIT, RATE_WINDOW_S)
 
 
 def _rate_limited(slug: str) -> bool:
-    """Sliding window per slug; counts every attempt (bad secrets too) so secrets can't be brute-forced.
-    shortcut: in-process memory, so limits are per worker and reset on restart; move to Redis for multi-worker."""
-    now = time.monotonic()
-    with _hits_lock:
-        if len(_hits) > 10_000:  # bound memory under random-slug spam
-            for k in [k for k, v in _hits.items() if not v or now - v[-1] > RATE_WINDOW_S]:
-                del _hits[k]
-        q = _hits[slug]
-        while q and now - q[0] > RATE_WINDOW_S:
-            q.popleft()
-        if len(q) >= RATE_LIMIT:
-            return True
-        q.append(now)
-        return False
+    return _intake_window.hit(slug) > 0
 
 
 def _err(status: int, code: str, message: str, request: Request) -> JSONResponse:
