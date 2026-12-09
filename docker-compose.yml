@@ -1,0 +1,63 @@
+# Local production-like stack: UI + API (2 workers) + Postgres + Redis.  docs: README.md "Docker Compose"
+#   JWT_SECRET=$(openssl rand -base64 48) docker compose up --build    ->  http://localhost:8080
+# Only the UI port is published; the API is reachable through the UI's nginx (same origin for the cookie).
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: vaanidesk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vaanidesk-local}   # change outside local use
+      POSTGRES_DB: vaanidesk
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vaanidesk -d vaanidesk"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:7
+    command: ["redis-server", "--save", "", "--appendonly", "no"]   # limits + event fan-out only: no persistence
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # One-off: brings the database to the latest Alembic revision (and stamps a pre-T15 create_all database) before
+  # the API starts. The API runs the same idempotent step at startup; this keeps a failed migration out of the workers.
+  migrate:
+    build: ./clone/backend
+    command: ["python", "-m", "app.migrations"]
+    restart: "no"
+    environment:
+      DATABASE_URL: postgresql://vaanidesk:${POSTGRES_PASSWORD:-vaanidesk-local}@postgres:5432/vaanidesk
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (e.g. openssl rand -base64 48)}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    build: ./clone/backend
+    environment:
+      DATABASE_URL: postgresql://vaanidesk:${POSTGRES_PASSWORD:-vaanidesk-local}@postgres:5432/vaanidesk
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (e.g. openssl rand -base64 48)}
+      CORS_ORIGINS: ${PUBLIC_APP_URL:-http://localhost:8080}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+      # The UI's nginx is the only client; its address on the compose network isn't fixed, and the API port is
+      # not published, so trusting the network's X-Forwarded-For is safe here. Narrow it if you publish 8000.
+      FORWARDED_ALLOW_IPS: "*"
+      # COOKIE_SECURE stays on: browsers accept Secure cookies on http://localhost. Serve real hosts over HTTPS.
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+
+  frontend:
+    build: ./clone/frontend
+    ports: ["8080:8080"]
+    depends_on: [api]
+
+volumes:
+  pgdata:

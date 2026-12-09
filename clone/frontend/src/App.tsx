@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Shell, { BootLoader } from './components/Shell'
 import { Spinner } from './components/ui'
-import { tokens } from './lib/auth'
+import { restoreSession, tokens } from './lib/auth'
 import Auth from './pages/Auth'
 
 const Home = lazy(() => import('./pages/Home'))
@@ -23,13 +23,14 @@ const Developers = lazy(() => import('./pages/Developers'))
 const Help = lazy(() => import('./pages/Help'))
 const Settings = lazy(() => import('./pages/Settings'))
 
-function useSignedIn() {
-  const [signedIn, set] = useState(() => !!tokens.access)
+/** null while the session is being restored from the refresh cookie on page load. */
+function useSignedIn(): boolean | null {
+  const [signedIn, set] = useState<boolean | null>(() => (tokens.access ? true : null))
   useEffect(() => {
     const h = () => set(!!tokens.access)
     window.addEventListener('auth-change', h)
-    window.addEventListener('storage', h)
-    return () => { window.removeEventListener('auth-change', h); window.removeEventListener('storage', h) }
+    restoreSession().then(h)
+    return () => window.removeEventListener('auth-change', h)
   }, [])
   return signedIn
 }
@@ -38,6 +39,7 @@ export default function App() {
   const signedIn = useSignedIn()
   const loc = useLocation()
 
+  if (signedIn === null) return <BootLoader />
   if (!signedIn) {
     return (
       <Routes>
