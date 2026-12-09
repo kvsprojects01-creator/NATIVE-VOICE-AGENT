@@ -26,6 +26,7 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
 | T13 | backend | Browser auth via cookies: refresh token in an HttpOnly/Secure(env)/SameSite=Strict cookie scoped to `/v1/auth`, access token in memory only; CSRF (custom header + Origin) on cookie refresh/logout; logout(-all) clear the cookie; body flow kept for API clients; CORS explicit origins only; absolute session cap `SESSION_MAX_AGE_S`; frontend migrates/clears localStorage, restores the session on load, Web Locks + fallback lock, WS keeps 4401 sign-out | pytest ×3 green, `tsc -b`/build/`npm test` green, acceptance 8/8, draft PR stacked on #12 |
 | T14 | backend | Postgres-ready + multi-worker safe: DB layer on Postgres via `DATABASE_URL` (SQLite default), no SQLite-only SQL, CI job with a Postgres service; rate limiter + login throttle on Redis (`REDIS_URL`, in-process fallback), ledger serialised by Postgres row/advisory locks; README `--proxy-headers` + docker-compose (api, postgres, redis, frontend) | pytest ×3 green on SQLite + Postgres, CI green, draft PR stacked on T13 |
 | T15 | backend | Alembic migrations: baseline revision of the T14 schema, startup `upgrade_to_head()` instead of `create_all` (advisory lock, legacy `create_all` DBs verified + stamped, never dropped), CI drift check (`alembic upgrade head && alembic check`) on SQLite + Postgres, Compose `migrate` one-off, docs | pytest ×3 green on SQLite + Postgres, CI green, draft PR stacked on T14 |
+| T16 | devops | CI off the deprecated Node 20 actions: bump `actions/checkout`, `actions/setup-python`, `actions/setup-node` in `.github/workflows/ci.yml` to their current released majors that run on Node 24 (verified from each action's GitHub releases + `action.yml`); no other job changes | all three CI jobs green, no "Node.js 20 is deprecated" annotation, draft PR stacked on #15 |
 
 ## Status log
 (updated per task)
@@ -316,3 +317,15 @@ lead (architect) · backend · frontend · qa · reviewer (devops)
   on head 3081797 → ✅ success for all three jobs. Drift step ran in both backend jobs ("No new upgrade operations
   detected"); pytest 180 passed + 2 skipped (SQLite), 182 passed (Postgres 17 + Redis 7). No fix needed.
   Local Postgres/Redis stopped by PID.
+
+### T16 (devops) — CI actions off Node 20 — 2026-12-09 IST
+- Branch `agent/devops/T16` from `origin/agent/backend/T15` (1b9fc65; stacked on draft PR #15).
+- Before: PR #15 run 48359596969 had one warning annotation per job: "Node.js 20 is deprecated. The following
+  actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5 /
+  actions/setup-node@v4".
+- `.github/workflows/ci.yml` (only the `uses:` lines changed): `actions/checkout@v4` → `@v7` (×3, latest v7.0.1),
+  `actions/setup-python@v5` → `@v7` (×2, latest v7.1.0), `actions/setup-node@v4` → `@v7` (latest v7.2.0). Each `v7`
+  tag's `action.yml` declares `using: node24`. No separate cache/upload actions in the file (pip/npm caching is the
+  setup actions' built-in `cache:` input, unchanged). Inputs used (`python-version`, `cache`, `cache-dependency-path`,
+  `node-version`) are unchanged in v7; v7 release notes list no removal of them.
+- REVIEW.md: no Node 20 deprecation note present — unchanged.
